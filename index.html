@@ -1,0 +1,2019 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>國文應用文與成語大作戰</title>
+<meta name="description" content="題辭分類、成語家族配對、易混淆陷阱大魔王，手機點開就能玩！">
+<meta property="og:title" content="國文應用文與成語大作戰">
+<meta property="og:description" content="226 個題辭＋62 組義近成語，手機點開就能玩，答錯自動收進錯題本！">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#C96442">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23C96442'/%3E%3Ctext x='32' y='45' font-size='38' text-anchor='middle' fill='white' font-weight='900'%3E文%3C/text%3E%3C/svg%3E">
+<style>
+  :root {
+    --bg-paper: #FAF9F6;
+    --bg-card: #FFFFFF;
+    --bg-subtle: #F2EFE9;
+    --text-main: #2C2A29;
+    --text-muted: #5E5952;
+    --border-line: #E2DDD5;
+    --primary: #C96442;
+    --primary-hover: #B25232;
+    --primary-light: #FDF3EF;
+    --secondary: #2B5B84;
+    --secondary-light: #EEF4F9;
+    --success: #2E7D32;
+    --success-light: #EDF7ED;
+    --danger: #C62828;
+    --danger-light: #FDEDED;
+    --warning: #B45309;
+    --warning-light: #FEF3C7;
+    --shadow-sm: 0 2px 6px rgba(44, 42, 41, 0.06);
+    --shadow-md: 0 6px 18px rgba(44, 42, 41, 0.12);
+    --radius-md: 14px;
+    --radius-lg: 20px;
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+
+  body {
+    margin: 0;
+    padding: 0;
+    background-color: var(--bg-paper);
+    background-image: radial-gradient(#E5E0D8 1px, transparent 1px);
+    background-size: 20px 20px;
+    color: var(--text-main);
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", sans-serif;
+    line-height: 1.6;
+    min-height: 100vh;
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    touch-action: manipulation;
+    overflow-x: hidden;
+  }
+
+  button { font-family: inherit; touch-action: manipulation; }
+
+  /* 頂部導覽列 */
+  header {
+    background-color: var(--bg-card);
+    border-bottom: 1.5px solid var(--border-line);
+    padding: 12px 20px;
+    padding-top: calc(12px + env(safe-area-inset-top));
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+    min-width: 0;
+  }
+
+  .brand-badge {
+    background-color: var(--primary);
+    color: #fff;
+    font-weight: 800;
+    font-size: 16px;
+    padding: 4px 10px;
+    border-radius: 8px;
+    letter-spacing: 1px;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .brand-title {
+    font-size: 18px;
+    font-weight: 800;
+    color: var(--text-main);
+    letter-spacing: 0.5px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .header-stats {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  .stat-pill {
+    background: var(--bg-subtle);
+    border: 1px solid var(--border-line);
+    padding: 5px 12px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    white-space: nowrap;
+  }
+
+  .stat-pill span.val {
+    color: var(--primary);
+    font-size: 15px;
+  }
+
+  .icon-btn {
+    background: var(--bg-card);
+    border: 1.5px solid var(--border-line);
+    border-radius: 10px;
+    padding: 6px 12px;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text-main);
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    white-space: nowrap;
+    flex-shrink: 0;
+    transition: background 0.15s ease;
+  }
+
+  /* 主容器 */
+  main {
+    flex: 1;
+    width: 100%;
+    max-width: 920px;
+    margin: 0 auto;
+    padding: 20px 16px 48px;
+    padding-bottom: calc(48px + env(safe-area-inset-bottom));
+  }
+
+  .view {
+    display: none;
+    animation: fadeIn 0.25s ease;
+  }
+
+  .view.active {
+    display: block;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* 大廳英雄區 */
+  .hero-card {
+    background: var(--bg-card);
+    border: 1.5px solid var(--border-line);
+    border-radius: var(--radius-lg);
+    padding: 24px 22px;
+    margin-bottom: 22px;
+    box-shadow: var(--shadow-sm);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero-card::after {
+    content: "文";
+    position: absolute;
+    right: -10px;
+    bottom: -28px;
+    font-size: 130px;
+    font-weight: 900;
+    color: rgba(201, 100, 66, 0.06);
+    pointer-events: none;
+  }
+
+  .hero-title {
+    margin: 0 0 8px;
+    font-size: 24px;
+    font-weight: 900;
+    color: var(--text-main);
+  }
+
+  .hero-desc {
+    margin: 0 0 16px;
+    font-size: 15px;
+    color: var(--text-muted);
+  }
+
+  .dashboard-strip {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+  }
+
+  .dash-box {
+    background: var(--bg-paper);
+    border: 1px solid var(--border-line);
+    border-radius: 12px;
+    padding: 10px 6px;
+    text-align: center;
+  }
+
+  .dash-box .num {
+    font-size: 22px;
+    font-weight: 900;
+    color: var(--secondary);
+    line-height: 1.2;
+  }
+
+  .dash-box .lbl {
+    font-size: 12px;
+    color: var(--text-muted);
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  /* 模式卡片網格 */
+  .mode-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
+  }
+
+  .mode-card {
+    background: var(--bg-card);
+    border: 1.5px solid var(--border-line);
+    border-radius: var(--radius-lg);
+    padding: 20px;
+    box-shadow: var(--shadow-sm);
+    cursor: pointer;
+    transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .mode-card:active { transform: scale(0.98); }
+
+  .mode-tag {
+    display: inline-block;
+    font-size: 12px;
+    font-weight: 800;
+    padding: 3px 10px;
+    border-radius: 999px;
+    margin-bottom: 10px;
+    width: fit-content;
+  }
+
+  .tag-orange { background: var(--primary-light); color: var(--primary); }
+  .tag-blue { background: var(--secondary-light); color: var(--secondary); }
+  .tag-green { background: var(--success-light); color: var(--success); }
+  .tag-red { background: var(--danger-light); color: var(--danger); }
+
+  .mode-card h2 {
+    margin: 0 0 8px;
+    font-size: 20px;
+    font-weight: 800;
+  }
+
+  .mode-card p {
+    margin: 0 0 16px;
+    font-size: 14px;
+    color: var(--text-muted);
+  }
+
+  .mode-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--primary);
+    border-top: 1px dashed var(--border-line);
+    padding-top: 10px;
+  }
+
+  /* 通用按鈕 */
+  .btn {
+    border: none;
+    border-radius: 12px;
+    padding: 12px 20px;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.15s ease;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    white-space: nowrap;
+  }
+
+  .btn-primary {
+    background: var(--primary);
+    color: #fff;
+  }
+
+  .btn-outline {
+    background: var(--bg-card);
+    color: var(--text-main);
+    border: 1.5px solid var(--border-line);
+  }
+
+  /* 只在有滑鼠的裝置才有 hover 效果（手機點完不會卡在 hover 狀態） */
+  @media (hover: hover) {
+    .icon-btn:hover { background: var(--bg-subtle); }
+    .mode-card:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--shadow-md);
+      border-color: var(--primary);
+    }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-outline:hover { background: var(--bg-subtle); }
+    .topic-btn:hover {
+      border-color: var(--primary);
+      background: var(--primary-light);
+    }
+    .opt-btn:hover:not(:disabled) {
+      border-color: var(--secondary);
+      background: var(--secondary-light);
+    }
+    .member-card:hover:not(.matched) {
+      border-color: var(--secondary);
+      transform: translateY(-2px);
+    }
+  }
+
+  /* 關卡選擇區 */
+  .sub-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    margin-bottom: 18px;
+    gap: 12px;
+  }
+
+  .sub-header h2 {
+    margin: 0;
+    font-size: 22px;
+  }
+
+  .topic-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 14px;
+  }
+
+  .topic-btn {
+    background: var(--bg-card);
+    border: 1.5px solid var(--border-line);
+    border-radius: var(--radius-md);
+    padding: 18px;
+    text-align: left;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .topic-btn:active { background: var(--primary-light); }
+
+  .topic-btn .t-title {
+    font-size: 18px;
+    font-weight: 800;
+    color: var(--text-main);
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 4px;
+  }
+
+  .topic-btn .t-title .cnt {
+    color: var(--primary);
+    font-size: 15px;
+    white-space: nowrap;
+  }
+
+  .topic-btn .t-sub {
+    font-size: 13px;
+    color: var(--text-muted);
+  }
+
+  /* 答題舞台 */
+  .quiz-topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--bg-card);
+    border: 1.5px solid var(--border-line);
+    border-radius: var(--radius-md);
+    padding: 10px 12px;
+    margin-bottom: 16px;
+    gap: 10px;
+  }
+
+  .quiz-topbar .mode-label {
+    flex: 1;
+    min-width: 0;
+    text-align: center;
+    font-size: 15px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .combo-badge {
+    background: var(--warning-light);
+    color: var(--warning);
+    border: 1px solid #FCD34D;
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-weight: 800;
+    font-size: 14px;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .timer-bar-wrap {
+    width: 100%;
+    height: 8px;
+    background: var(--bg-subtle);
+    border-radius: 999px;
+    overflow: hidden;
+    margin-bottom: 16px;
+  }
+
+  .timer-bar {
+    height: 100%;
+    width: 100%;
+    background: var(--primary);
+    transition: width 0.1s linear, background-color 0.2s;
+  }
+
+  .question-box {
+    background: var(--bg-card);
+    border: 2px solid var(--border-line);
+    border-radius: var(--radius-lg);
+    padding: 28px 20px;
+    text-align: center;
+    box-shadow: var(--shadow-md);
+    margin-bottom: 18px;
+    position: relative;
+  }
+
+  .q-hint-label {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--secondary);
+    background: var(--secondary-light);
+    padding: 4px 12px;
+    border-radius: 999px;
+    display: inline-block;
+    margin-bottom: 6px;
+    white-space: nowrap;
+  }
+
+  .q-prompt {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text-muted);
+  }
+
+  .q-main-word {
+    font-size: 42px;
+    font-weight: 900;
+    letter-spacing: 6px;
+    color: var(--text-main);
+    margin: 6px 0 14px;
+    line-height: 1.3;
+    word-break: keep-all;
+  }
+
+  .mnemonic-toggle {
+    background: var(--bg-subtle);
+    border: 1px dashed #B8B0A4;
+    color: var(--text-main);
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .mnemonic-box {
+    margin-top: 14px;
+    background: #FFFBEB;
+    border: 1.5px solid #FDE68A;
+    border-radius: 12px;
+    padding: 12px 16px;
+    font-size: 14px;
+    color: #92400E;
+    text-align: left;
+    display: none;
+  }
+
+  .mnemonic-box.show {
+    display: block;
+    animation: fadeIn 0.2s ease;
+  }
+
+  .options-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+  }
+
+  .options-grid.long { grid-template-columns: 1fr; }
+
+  .opt-btn {
+    background: var(--bg-card);
+    border: 2px solid var(--border-line);
+    border-radius: var(--radius-md);
+    padding: 16px 12px;
+    min-height: 60px;
+    font-size: 18px;
+    font-weight: 800;
+    color: var(--text-main);
+    cursor: pointer;
+    transition: all 0.14s ease;
+    text-align: center;
+    box-shadow: var(--shadow-sm);
+    line-height: 1.35;
+  }
+
+  .opt-btn.correct {
+    background: var(--success-light);
+    border-color: var(--success);
+    color: var(--success);
+  }
+
+  .opt-btn.wrong {
+    background: var(--danger-light);
+    border-color: var(--danger);
+    color: var(--danger);
+    animation: shake 0.3s ease;
+  }
+
+  .opt-btn:disabled {
+    cursor: default;
+    opacity: 1;
+  }
+
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-6px); }
+    75% { transform: translateX(6px); }
+  }
+
+  /* 答完題的「下一題」列：黏在畫面底部，手機不用往下滑找按鈕 */
+  .feedback-bar {
+    margin-top: 16px;
+    background: var(--bg-card);
+    border: 1.5px solid var(--border-line);
+    border-radius: var(--radius-md);
+    padding: 14px 16px;
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    position: sticky;
+    bottom: calc(12px + env(safe-area-inset-bottom));
+    z-index: 50;
+    box-shadow: 0 8px 28px rgba(44, 42, 41, 0.22);
+  }
+
+  .feedback-bar.show {
+    display: flex;
+    animation: fadeIn 0.2s ease;
+  }
+
+  #fb-title { font-size: 17px; display: block; }
+  #fb-sub { font-size: 13px; color: var(--text-muted); }
+
+  /* 模式二：成語家族特務配對 */
+  .match-instruction {
+    background: var(--secondary-light);
+    border: 1px solid #C5D9EA;
+    color: var(--secondary);
+    padding: 10px 14px;
+    border-radius: 12px;
+    font-size: 14px;
+    font-weight: 700;
+    margin-bottom: 14px;
+  }
+
+  .section-label {
+    font-size: 14px;
+    font-weight: 800;
+    color: var(--text-muted);
+    margin: 12px 0 8px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .captains-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+
+  .captain-card {
+    background: var(--bg-card);
+    border: 2px solid var(--border-line);
+    border-radius: var(--radius-md);
+    padding: 14px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    position: relative;
+    min-width: 0;
+  }
+
+  .captain-card.selected {
+    border-color: var(--primary);
+    background: var(--primary-light);
+    box-shadow: 0 0 0 3px rgba(201, 100, 66, 0.2);
+  }
+
+  .captain-card.completed {
+    border-color: var(--success);
+    background: var(--success-light);
+  }
+
+  .captain-word {
+    font-size: 20px;
+    font-weight: 900;
+    color: var(--text-main);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .captain-word .cnt {
+    font-size: 13px;
+    white-space: nowrap;
+  }
+
+  .captain-slots {
+    display: flex;
+    gap: 6px;
+    margin-top: 8px;
+  }
+
+  .slot-pill {
+    flex: 1;
+    min-width: 0;
+    background: var(--bg-paper);
+    border: 1px dashed #B8B0A4;
+    border-radius: 8px;
+    padding: 4px 4px;
+    font-size: 13px;
+    font-weight: 700;
+    text-align: center;
+    color: var(--text-muted);
+    white-space: nowrap;
+  }
+
+  .slot-pill.filled {
+    background: var(--success);
+    border-style: solid;
+    border-color: var(--success);
+    color: #fff;
+  }
+
+  .captain-meaning {
+    margin-top: 8px;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--success);
+    background: #fff;
+    padding: 4px 8px;
+    border-radius: 6px;
+  }
+
+  .members-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+  }
+
+  .member-card {
+    background: var(--bg-card);
+    border: 2px solid var(--border-line);
+    border-radius: 12px;
+    padding: 14px 6px;
+    font-size: 17px;
+    font-weight: 800;
+    text-align: center;
+    cursor: pointer;
+    box-shadow: var(--shadow-sm);
+    transition: all 0.15s ease;
+    white-space: nowrap;
+  }
+
+  .member-card.matched {
+    opacity: 0.35;
+    pointer-events: none;
+    background: var(--bg-subtle);
+    text-decoration: line-through;
+  }
+
+  .member-card.error {
+    border-color: var(--danger);
+    background: var(--danger-light);
+    color: var(--danger);
+    animation: shake 0.3s ease;
+  }
+
+  #match-next-wrap .btn { width: 100%; max-width: 420px; white-space: normal; }
+
+  /* 模式四：錯題與隨身圖鑑 */
+  .tabs {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+
+  .tab-btn {
+    flex: 1;
+    padding: 12px 6px;
+    border-radius: 12px;
+    border: 1.5px solid var(--border-line);
+    background: var(--bg-card);
+    font-size: 15px;
+    font-weight: 800;
+    cursor: pointer;
+    color: var(--text-muted);
+    white-space: nowrap;
+  }
+
+  .tab-btn.active {
+    background: var(--secondary);
+    color: #fff;
+    border-color: var(--secondary);
+  }
+
+  .mistake-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 14px;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .search-box {
+    width: 100%;
+    padding: 14px 16px;
+    font-size: 16px;
+    border: 2px solid var(--border-line);
+    border-radius: var(--radius-md);
+    background: var(--bg-card);
+    color: var(--text-main);
+    margin-bottom: 14px;
+    outline: none;
+    -webkit-appearance: none;
+    appearance: none;
+  }
+
+  .search-box:focus {
+    border-color: var(--primary);
+  }
+
+  .filter-pills {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding-bottom: 8px;
+    margin-bottom: 12px;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .f-pill {
+    padding: 6px 14px;
+    border-radius: 999px;
+    border: 1px solid var(--border-line);
+    background: var(--bg-card);
+    color: var(--text-main);
+    font-size: 13px;
+    font-weight: 700;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+
+  .f-pill.active {
+    background: var(--primary);
+    color: #fff;
+    border-color: var(--primary);
+  }
+
+  .dict-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .dict-item {
+    background: var(--bg-card);
+    border: 1.5px solid var(--border-line);
+    border-radius: 12px;
+    padding: 14px 16px;
+  }
+
+  .dict-item-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 6px;
+  }
+
+  .dict-word {
+    font-size: 19px;
+    font-weight: 900;
+    color: var(--text-main);
+  }
+
+  .dict-cat {
+    font-size: 12px;
+    font-weight: 800;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: var(--secondary-light);
+    color: var(--secondary);
+  }
+
+  .dict-body {
+    font-size: 14px;
+    color: var(--text-muted);
+  }
+
+  .mistake-card {
+    background: var(--bg-card);
+    border: 1.5px solid #F5C2C7;
+    border-left: 5px solid var(--danger);
+    border-radius: 12px;
+    padding: 14px 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .mistake-card .m-head {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 4px;
+  }
+
+  .empty-state {
+    text-align: center;
+    padding: 40px 20px;
+    background: var(--bg-card);
+    border-radius: var(--radius-lg);
+    border: 1.5px dashed var(--border-line);
+    color: var(--text-muted);
+  }
+
+  /* 結算彈窗 */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(44, 42, 41, 0.55);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    z-index: 200;
+  }
+
+  .modal-overlay.show {
+    display: flex;
+    animation: fadeIn 0.2s ease;
+  }
+
+  .modal-card {
+    background: var(--bg-card);
+    border-radius: var(--radius-lg);
+    padding: 28px 22px;
+    max-width: 420px;
+    width: 100%;
+    text-align: center;
+    box-shadow: var(--shadow-md);
+  }
+
+  .modal-actions {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+  }
+
+  .modal-actions .btn { flex: 1; }
+
+  /* ================= 平板 ================= */
+  @media (max-width: 640px) {
+    .mode-grid { grid-template-columns: 1fr; }
+    .topic-grid { grid-template-columns: 1fr; }
+    .members-grid { grid-template-columns: repeat(2, 1fr); }
+    .brand-title { display: none; }
+    .stat-pill.hide-sm { display: none; }
+  }
+
+  /* ================= 手機 ================= */
+  @media (max-width: 480px) {
+    header { padding: 10px 12px; padding-top: calc(10px + env(safe-area-inset-top)); }
+    .brand-badge { font-size: 15px; padding: 4px 8px; }
+    .stat-pill { padding: 4px 10px; }
+    .icon-btn { padding: 6px 10px; }
+
+    main { padding: 14px 12px 40px; padding-bottom: calc(40px + env(safe-area-inset-bottom)); }
+
+    .hero-card { padding: 20px 16px; margin-bottom: 16px; }
+    .hero-title { font-size: 20px; }
+    .hero-desc { font-size: 14px; }
+    .dashboard-strip { gap: 8px; }
+    .dash-box .num { font-size: 20px; }
+    .dash-box .lbl { font-size: 11px; }
+
+    .mode-grid { gap: 12px; }
+    .mode-card { padding: 16px; }
+    .mode-card h2 { font-size: 18px; }
+    .mode-card p { margin-bottom: 12px; }
+
+    .sub-header h2 { font-size: 18px; }
+
+    .quiz-topbar { padding: 8px 10px; gap: 8px; }
+    .quiz-topbar .mode-label { font-size: 14px; }
+    .combo-badge { padding: 3px 10px; font-size: 13px; }
+
+    .question-box { padding: 20px 14px; margin-bottom: 14px; }
+    .q-main-word { font-size: 34px; letter-spacing: 3px; }
+
+    .options-grid { gap: 10px; }
+    .opt-btn { font-size: 16px; padding: 12px 8px; min-height: 56px; }
+    .options-grid.long .opt-btn { font-size: 16px; text-align: left; padding: 12px 14px; }
+
+    .feedback-bar.show { flex-direction: column; align-items: stretch; gap: 10px; }
+    .feedback-bar .btn { width: 100%; }
+    #fb-title { font-size: 16px; }
+
+    .match-instruction { font-size: 13px; }
+    .captains-grid { gap: 8px; }
+    .captain-card { padding: 10px 8px; }
+    .captain-word { font-size: 17px; }
+    .captain-word .cnt { font-size: 12px; }
+    .captain-slots { gap: 4px; }
+    .slot-pill { font-size: 12px; padding: 3px 2px; }
+    .members-grid { gap: 8px; }
+    .member-card { font-size: 16px; padding: 12px 4px; }
+
+    .tab-btn { font-size: 14px; padding: 11px 4px; }
+    .mistake-card { flex-direction: column; align-items: stretch; }
+    .mistake-card .icon-btn { align-self: flex-end; }
+  }
+
+  /* 小螢幕手機（iPhone SE 一代等 320px） */
+  @media (max-width: 360px) {
+    .options-grid { grid-template-columns: 1fr; }
+    .q-main-word { font-size: 30px; letter-spacing: 2px; }
+    .captain-word { font-size: 15px; }
+    .slot-pill { font-size: 11px; }
+    .member-card { font-size: 15px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand" onclick="goHome()">
+    <span class="brand-badge">國文特訓</span>
+    <span class="brand-title">應用文與成語大作戰</span>
+  </div>
+  <div class="header-stats">
+    <div class="stat-pill hide-sm">🔥 最高連擊 <span class="val" id="hdr-combo">0</span></div>
+    <div class="stat-pill">⭐ <span class="val" id="hdr-score">0</span> 分</div>
+    <button class="icon-btn" id="sound-btn" onclick="toggleSound()" aria-label="音效開關">🔊 音效</button>
+  </div>
+</header>
+
+<main>
+  <!-- 視圖 0：主大廳 -->
+  <section id="view-home" class="view active">
+    <div class="hero-card">
+      <h1 class="hero-title">把死背變直覺，輕鬆攻克段考與會考！</h1>
+      <p class="hero-desc">收錄 <strong>226 個核心題辭</strong> 與 <strong>62 組義近成語家族</strong>。用關鍵字口訣、家族配對和陷阱題特訓，看過兩輪就有反射記憶！</p>
+      <div class="dashboard-strip">
+        <div class="dash-box">
+          <div class="num" id="dash-score">0</div>
+          <div class="lbl">累計積分</div>
+        </div>
+        <div class="dash-box">
+          <div class="num" id="dash-combo">0</div>
+          <div class="lbl">最高連擊</div>
+        </div>
+        <div class="dash-box">
+          <div class="num" id="dash-mistakes" style="color: var(--danger);">0</div>
+          <div class="lbl">錯題待複習</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="mode-grid">
+      <div class="mode-card" onclick="showTiciTopics()">
+        <div>
+          <span class="mode-tag tag-orange">模式一 • 226 題全收錄</span>
+          <h2>題辭極速分類王</h2>
+          <p>「全範圍大亂鬥」或「五大主題關卡」任選，每題附白話關鍵字口訣，連續答對累積 Combo！</p>
+        </div>
+        <div class="mode-footer">
+          <span>選擇關卡出發</span>
+          <span>進入挑戰 →</span>
+        </div>
+      </div>
+
+      <div class="mode-card" onclick="startIdiomMatch()">
+        <div>
+          <span class="mode-tag tag-blue">模式二 • 62 組義近成語</span>
+          <h2>成語家族特務配對</h2>
+          <p>每回合 4 位「特務隊長」配 8 位打亂的「同義隊員」，把家族湊齊就解鎖核心釋義！</p>
+        </div>
+        <div class="mode-footer">
+          <span>偵探連線模式</span>
+          <span>開始配對 →</span>
+        </div>
+      </div>
+
+      <div class="mode-card" onclick="startBossMode()">
+        <div>
+          <span class="mode-tag tag-red">模式三 • 10 題限時反應</span>
+          <h2>易混淆陷阱大魔王</h2>
+          <p>專攻男壽 vs 男喪、醫院「杏林」vs 學校「杏壇」、作文 vs 書法這些大考最愛考的陷阱！</p>
+        </div>
+        <div class="mode-footer">
+          <span>每題 10 秒</span>
+          <span>挑戰魔王 →</span>
+        </div>
+      </div>
+
+      <div class="mode-card" onclick="openNotebook('mistakes')">
+        <div>
+          <span class="mode-tag tag-green">模式四 • 弱點補強 ＆ 圖鑑</span>
+          <h2>錯題急救包 ＆ 隨身圖鑑</h2>
+          <p>答錯的題目自動收集、一鍵特訓；圖鑑可用關鍵字秒查（試試輸入「椿、萱、杏、龍」）。</p>
+        </div>
+        <div class="mode-footer">
+          <span id="home-mistake-hint">目前有 0 題待複習</span>
+          <span>開啟寶典 →</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 視圖 1：題辭關卡選擇 -->
+  <section id="view-tici-topics" class="view">
+    <div class="sub-header">
+      <h2>題辭極速分類王・選關卡</h2>
+      <button class="btn btn-outline" onclick="goHome()">← 回大廳</button>
+    </div>
+    <div class="topic-grid" id="topic-list"></div>
+  </section>
+
+  <!-- 視圖 2：題辭／魔王答題舞台 -->
+  <section id="view-quiz" class="view">
+    <div class="quiz-topbar">
+      <button class="icon-btn" onclick="goHome()">← 離開</button>
+      <strong class="mode-label" id="quiz-mode-label">全範圍大亂鬥</strong>
+      <span class="combo-badge" id="quiz-combo">🔥 0 連擊</span>
+    </div>
+
+    <div class="timer-bar-wrap" id="boss-timer-wrap" style="display:none;">
+      <div class="timer-bar" id="boss-timer-bar"></div>
+    </div>
+
+    <div class="question-box">
+      <div class="q-hint-label" id="q-progress">第 1 題</div>
+      <div class="q-prompt" id="q-prompt">請選出這個題辭適用的場合：</div>
+      <div class="q-main-word" id="q-word">文定之喜</div>
+      <button class="mnemonic-toggle" id="btn-mnemonic" onclick="toggleMnemonic()">💡 偷看關鍵字錦囊</button>
+      <div class="mnemonic-box" id="q-mnemonic"></div>
+    </div>
+
+    <div class="options-grid" id="q-options"></div>
+
+    <div class="feedback-bar" id="q-feedback">
+      <div>
+        <strong id="fb-title">答對了！</strong>
+        <div id="fb-sub">繼續保持連擊！</div>
+      </div>
+      <button class="btn btn-primary" id="btn-next" onclick="nextQuestion()">下一題 →</button>
+    </div>
+  </section>
+
+  <!-- 視圖 3：成語家族特務配對 -->
+  <section id="view-match" class="view">
+    <div class="quiz-topbar">
+      <button class="icon-btn" onclick="goHome()">← 離開</button>
+      <strong class="mode-label">成語家族配對</strong>
+      <span class="combo-badge" id="match-round-lbl">第 1 回合</span>
+    </div>
+
+    <div class="match-instruction" id="match-status-bar">
+      👆 先點一位「特務隊長」，再點屬於他的 2 位「同義隊員」！
+    </div>
+
+    <div class="section-label">🎖️ 特務隊長（點擊選取家族）</div>
+    <div class="captains-grid" id="match-captains"></div>
+
+    <div class="section-label">🕵️ 散落隊員（點擊歸隊）</div>
+    <div class="members-grid" id="match-members"></div>
+
+    <div style="margin-top:20px; text-align:center; display:none;" id="match-next-wrap">
+      <button class="btn btn-primary" onclick="startIdiomMatch()">🎉 完美集結！挑戰下一組 →</button>
+    </div>
+  </section>
+
+  <!-- 視圖 4：錯題急救包 & 隨身圖鑑 -->
+  <section id="view-notebook" class="view">
+    <div class="sub-header">
+      <h2>錯題急救包 ＆ 隨身圖鑑</h2>
+      <button class="btn btn-outline" onclick="goHome()">← 回大廳</button>
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn active" id="tab-mistakes" onclick="switchNotebookTab('mistakes')">🚑 錯題 (<span id="tab-m-count">0</span>)</button>
+      <button class="tab-btn" id="tab-dict" onclick="switchNotebookTab('dict')">📖 搜尋圖鑑 (288)</button>
+    </div>
+
+    <!-- 錯題分頁 -->
+    <div id="pane-mistakes">
+      <div class="mistake-head">
+        <span style="font-size:14px; color:var(--text-muted);">答錯的題辭與成語會自動收在這裡，複習答對就會移出！</span>
+        <button class="btn btn-primary" id="btn-train-mistakes" onclick="startMistakeTraining()">⚡ 啟動錯題特訓</button>
+      </div>
+      <div class="dict-list" id="mistake-list"></div>
+    </div>
+
+    <!-- 圖鑑搜尋分頁 -->
+    <div id="pane-dict" style="display:none;">
+      <input type="search" class="search-box" id="dict-search" placeholder="🔍 輸入關鍵字秒查（例：椿、萱、杏、結婚）" oninput="renderDict()">
+      <div class="filter-pills">
+        <button class="f-pill active" onclick="setDictFilter('all', this)">全部 (288)</button>
+        <button class="f-pill" onclick="setDictFilter('tici', this)">題辭 (226)</button>
+        <button class="f-pill" onclick="setDictFilter('idiom', this)">義近成語 (62組)</button>
+      </div>
+      <div class="dict-list" id="dict-list"></div>
+    </div>
+  </section>
+</main>
+
+<!-- 結算彈窗 -->
+<div class="modal-overlay" id="result-modal">
+  <div class="modal-card">
+    <div style="font-size:48px; margin-bottom:8px;" id="modal-emoji">🏆</div>
+    <h2 style="margin:0 0 8px; font-size:20px;" id="modal-title">特訓完成！</h2>
+    <p style="color:var(--text-muted); margin:0 0 18px;" id="modal-desc">本次表現非常亮眼！</p>
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="closeModal(); goHome();">回大廳</button>
+      <button class="btn btn-primary" id="modal-retry-btn">再玩一局</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ==========================================
+// 1. 題庫資料（226 題辭 + 62 組義近成語）
+// ==========================================
+const TICI_GROUPS = [
+  // 婚嫁生育篇
+  { cat: "賀生男", theme: "婚嫁生育篇", tip: "關鍵字：「璋」（古代男孩玩的玉器）、「麟」（麒麟送子）、「熊」（熊羆入夢）。", items: ["弄璋之喜","天賜石麟","天賜麟兒","喜獲麟兒","麟趾呈祥","熊夢徵祥"] },
+  { cat: "賀生女", theme: "婚嫁生育篇", tip: "關鍵字：「瓦」（古代女孩紡織用的陶紡磚）、「千金、明珠、彩鳳」、「虺」（音ㄏㄨㄟˇ，小蛇，夢見蛇兆生女）。", items: ["弄瓦之喜","弄瓦徵祥","喜獲千金","明珠入掌","彩鳳新雛","祥徵虺夢"] },
+  { cat: "賀生雙胞胎", theme: "婚嫁生育篇", tip: "關鍵字：「雙、兩、聯、並」（雙芝、雙雄、兩美、玉樹聯芬、棠棣聯輝）。", items: ["雙芝競秀","玉樹聯芬","雙雄並秀","兩美同生","枝葉並茂","棠棣聯輝"] },
+  { cat: "賀生孫", theme: "婚嫁生育篇", tip: "關鍵字：「含飴」（含飴弄孫）、「孫枝、龍孫、桐枝」。", items: ["樂享含飴","桐枝衍慶","孫枝啟秀","孫枝茁秀","慶衍龍孫"] },
+  { cat: "賀訂婚", theme: "婚嫁生育篇", tip: "關鍵字：「文定」（納徵訂婚）、「締、訂、約」（締結、緣訂、締盟、成約）。", items: ["文定之喜","文定厥祥","締結良緣","緣訂三生","喜締鴛盟","白首成約"] },
+  { cat: "賀結婚", theme: "婚嫁生育篇", tip: "關鍵字：「合、同、偕、並、和鳴」（百年好合、珠聯璧合、鸞鳳和鳴、琴瑟和鳴、秦晉之好）。", items: ["百年好合","天作之合","珠聯璧合","天賜良緣","永浴愛河","白頭偕老","永結同心","鸞鳳和鳴","鳳凰于飛","琴瑟和鳴","花好月圓","花開並蒂","五世其昌","秦晉之好"] },
+  { cat: "賀嫁女", theme: "婚嫁生育篇", tip: "關鍵字：「于歸」（女子出嫁）、「宜室宜家」（《詩經》祝出嫁女子）、「東床、雀屏」（讚美選得好女婿）。", items: ["之子于歸","于歸之喜","宜室宜家","宜爾室家","妙選東床","雀屏妙選","桃灼呈祥"] },
+
+  // 祝壽慶賀篇
+  { cat: "祝壽通用", theme: "祝壽慶賀篇", tip: "關鍵字：男女皆可用的「福、壽、年、日月長明」，不含椿、萱、弧、帨等性別字。", items: ["福如東海","壽比南山","萬壽無疆","大德大年","日月長明"] },
+  { cat: "祝男壽", theme: "祝壽慶賀篇", tip: "關鍵字：「椿」（大椿樹代表父親/男性）、「松柏、松鶴、南極」、「懸弧」（古代生男掛木弓）。", items: ["松柏長青","椿庭日永","南極星輝","齒德俱尊","松鶴延年","天賜遐齡","瑞靄懸弧"] },
+  { cat: "祝女壽", theme: "祝壽慶賀篇", tip: "關鍵字：「萱、北堂」（萱草代表母親）、「慈竹、蟠桃、瑤池（西王母）」、「帨」（音ㄕㄨㄟˋ，佩巾，古代生女設帨）。", items: ["北堂萱茂","萱堂日永","慈竹長青","慈竹風和","果獻蟠桃","春滿瑤池","帨彩增華"] },
+  { cat: "祝夫妻雙壽", theme: "祝壽慶賀篇", tip: "關鍵字：「椿＋萱」同時出現、或「弧＋帨」並用、「雙星、同春、同堅」。", items: ["椿萱並茂","椿榮萱茂","松柏同春","雙星並輝","金石同堅","弧帨齊輝"] },
+  { cat: "賀遷居", theme: "祝壽慶賀篇", tip: "關鍵字：「遷、喬木、擇木」（鶯遷喬木、良禽擇木）、「里、鄰、孟母」（好鄰居、好環境）。", items: ["里仁為美","喬遷之喜","德必有鄰","德門仁里","人傑地靈","鶯遷喬木","良禽擇木","孟母遺風"] },
+  { cat: "賀新居落成", theme: "祝壽慶賀篇", tip: "關鍵字：「輪奐、堂構、畫棟、門楣」（建築物剛蓋好落成，與「搬家遷居」區分）。", items: ["美輪美奐","堂構更新","輝生畫棟","昌大門楣"] },
+
+  // 哀輓追思篇
+  { cat: "哀輓通用", theme: "哀輓追思篇", tip: "關鍵字：男女老少皆可用的哀悼詞，「全歸、音容宛在、千秋永訣」。", items: ["福壽全歸","五福全歸","音容宛在","千秋永訣"] },
+  { cat: "哀輓男喪", theme: "哀輓追思篇", tip: "關鍵字：「哲人、泰山、北斗、南極（星沉）、道範、英風、駕鶴」。注意「南極星輝」是祝壽，「南極星沉」是哀輓！", items: ["哲人其萎","泰山其頹","北斗星沉","南極星沉","道範長存","英風宛在","德業長昭","駕鶴西歸"] },
+  { cat: "哀輓女喪", theme: "哀輓追思篇", tip: "關鍵字：「瑤池（駕返）、慈竹（風摧）、北堂（春去）、坤儀、懿範、淑德、彤管（女史之筆）、香消玉殞」。", items: ["駕返瑤池","慈竹風摧","坤儀足式","懿範猶存","淑德永昭","彤管流芳","北堂春去","香消玉殞"] },
+  { cat: "哀輓父母喪", theme: "哀輓追思篇", tip: "關鍵字：「風木」（樹欲靜而風不止，子欲養而親不待）、「皐魚」（春秋孝子，哭父母未盡孝）。", items: ["風木含悲","風木之思","皐魚之泣"] },
+  { cat: "哀輓師長喪", theme: "哀輓追思篇", tip: "關鍵字：「師表、師恩、教澤、桃李、杏壇（風冷）、立雪（程門立雪）、高山安仰」。", items: ["師表千古","桃李興悲","永念師恩","教澤永懷","風冷杏壇","立雪神傷","高山安仰"] },
+  { cat: "哀輓兄弟喪", theme: "哀輓追思篇", tip: "關鍵字：「雁行」（大雁飛行如兄弟排行）、「棠棣」（《詩經》喻兄弟）、「折翼」（如手足折斷）。", items: ["雁行失序","神傷棠棣","折翼之痛"] },
+  { cat: "哀輓友人喪", theme: "哀輓追思篇", tip: "關鍵字：「知音、人琴（王徽之悼弟/友）、牙琴（俞伯牙摔琴謝知音鍾子期）」。", items: ["痛失知音","人琴俱亡","響絕牙琴"] },
+  { cat: "哀輓政界喪", theme: "哀輓追思篇", tip: "關鍵字：「國失賢良、甘棠遺愛（周朝召公循行南國，後人懷念甘棠樹）、忠勤」。", items: ["國失賢良","甘棠遺愛","忠勤足式"] },
+  { cat: "哀輓商界喪", theme: "哀輓追思篇", tip: "關鍵字：「貨殖」（《史記・貨殖列傳》記經商）、「端木」（孔門弟子端木賜＝子貢，善於經商）。", items: ["貨殖流芳","端木遺風"] },
+  { cat: "哀輓軍警烈士喪", theme: "哀輓追思篇", tip: "關鍵字：「碧血丹心、將星（遽落）、英烈、勛業」。", items: ["碧血丹心","將星遽落","英烈千秋","勛業長昭"] },
+
+  // 百業開業篇
+  { cat: "賀商店開業", theme: "百業開業篇", tip: "關鍵字：「商、財、開張、駿業、陶朱（范蠡經商致富號陶朱公）」。", items: ["駿業宏開","萬商雲集","生財有道","大業千秋","業紹陶朱","鴻猷大展","利濟民生","開張駿發"] },
+  { cat: "賀書店出版業", theme: "百業開業篇", tip: "關鍵字：「百城（坐擁書城）、名山（藏之名山，指著作）、斯文、社教、圖史」。", items: ["坐擁百城","名山事業","斯文所賴","功垂社教","左圖右史","天地精華"] },
+  { cat: "賀醫院診所開業", theme: "百業開業篇", tip: "關鍵字：「杏林」（三國董奉治病種杏樹，指醫界）、「回春、懸壺、華佗、扁鵲」。千萬別跟教育界「杏壇」搞混！", items: ["杏林之光","仁心仁術","妙手回春","功同良相","華佗再世","扁鵲復生","懸壺濟世"] },
+  { cat: "賀飯店旅館開業", theme: "百業開業篇", tip: "關鍵字：「賓、客、軒、來」（賓至如歸、貴客盈門、高軒蒞止、近悅遠來）。", items: ["賓至如歸","貴客盈門","群賢畢至","高軒蒞止","近悅遠來"] },
+  { cat: "賀工廠工藝開業", theme: "百業開業篇", tip: "關鍵字：「百工、開物（《天工開物》）、術有專精」。", items: ["百工居肆","開物成務","術有專精","富國之基"] },
+  { cat: "賀報社媒體開業", theme: "百業開業篇", tip: "關鍵字：「民智、褒貶（新聞評論）、縱談中外」。", items: ["啟迪民智","褒貶無私","縱談中外"] },
+  { cat: "賀政績", theme: "百業開業篇", tip: "關鍵字：「政」（政績、政通人和、為政以德、安邦定國，賀官員政績）。", items: ["政績斐然","政通人和","為政以德","安邦定國"] },
+  { cat: "賀民意代表", theme: "百業開業篇", tip: "關鍵字：「為民喉舌」（替人民發聲）、眾望所歸、造福桑梓、實至名歸。", items: ["為民喉舌","眾望所歸","造福桑梓","實至名歸"] },
+
+  // 才藝校園篇
+  { cat: "賀作文比賽", theme: "才藝校園篇", tip: "關鍵字：「文、句、錦繡、妙筆、鞭辟入裡（文章說理深刻）」。", items: ["妙筆生花","文采斐然","文情並茂","含英咀華","金章玉句","胸羅錦繡","鞭辟入裡","錦心繡口"] },
+  { cat: "賀書法比賽", theme: "才藝校園篇", tip: "關鍵字：「筆力、運筆、鐵畫銀鉤、龍飛鳳舞、筆走龍蛇、遒勁（字體剛勁）」。", items: ["鐵畫銀鉤","龍飛鳳舞","筆走龍蛇","筆力萬鈞","秀麗遒勁","國粹之光","運筆如飛"] },
+  { cat: "賀演講比賽", theme: "才藝校園篇", tip: "關鍵字：「口、語、辯、舌、議論」（口若懸河、語驚四座、辯才無礙、舌粲蓮花）。", items: ["口若懸河","語驚四座","一鳴驚人","辯才無礙","舌粲蓮花","議論風生"] },
+  { cat: "賀歌唱比賽", theme: "才藝校園篇", tip: "關鍵字：「音、鶯、歌聲繞梁、響遏行雲（歌聲高亢停住雲彩）、陽春白雪（高雅音樂）」。", items: ["玉潤珠圓","餘音繞梁","新鶯出谷","陽春白雪","響遏行雲"] },
+  { cat: "賀戲劇比賽", theme: "才藝校園篇", tip: "關鍵字：「演技、唱作、維妙維肖、活靈活現」。", items: ["維妙維肖","演技精湛","唱作俱佳","活靈活現"] },
+  { cat: "賀體育武術比賽", theme: "才藝校園篇", tip: "關鍵字：「武、躍、矯健、百步穿楊（射箭神準）」。", items: ["術德兼修","允文允武","龍騰虎躍","身手矯健","百步穿楊"] },
+  { cat: "頌揚師長校慶", theme: "才藝校園篇", tip: "關鍵字：「杏壇」（孔子講學處，指教育界）、「春風、時雨、桃李、樹人、洙泗（孔子講學二水名）、黌舍（校舍）、弦歌」。", items: ["時雨春風","桃李芬芳","洙泗高風","作育英才","百年樹人","黌舍巍峨","弦歌不輟","杏壇之光","春風化雨","循循善誘","誨人不倦"] },
+  { cat: "賀畢業", theme: "才藝校園篇", tip: "關鍵字：「鵬程、前程、學無止境、學以致用、棟材、更上層樓」。", items: ["鵬程萬里","學無止境","學以致用","前程似錦","國家棟材","精益求精","更上層樓"] }
+];
+
+// 攤平成題辭物件
+const ALL_TICI = [];
+TICI_GROUPS.forEach(g => {
+  g.items.forEach(word => {
+    ALL_TICI.push({ id: "tici_" + word, type: "tici", word: word, cat: g.cat, theme: g.theme, tip: g.tip });
+  });
+});
+
+// 「通用」類和同主題的特定類不能同時當選項（例：福如東海送男壽也對，會變成兩個正解）
+const CAT_CONFLICT = {
+  "祝壽通用": ["祝男壽", "祝女壽", "祝夫妻雙壽"],
+  "哀輓通用": ["哀輓男喪", "哀輓女喪", "哀輓父母喪", "哀輓師長喪", "哀輓兄弟喪", "哀輓友人喪", "哀輓政界喪", "哀輓商界喪", "哀輓軍警烈士喪"]
+};
+function catConflict(a, b) {
+  return (CAT_CONFLICT[a] || []).includes(b) || (CAT_CONFLICT[b] || []).includes(a);
+}
+
+// 62 組義近成語
+const IDIOM_GROUPS = [
+  { id: 1, main: "奔車朽索", meaning: "比喻隨時有危險", syns: ["危如累卵","千鈞一髮","岌岌可危","魚游沸鼎","虎尾春冰","泥船渡河","盲人瞎馬","燕巢於幕"] },
+  { id: 2, main: "閉月羞花", meaning: "形容女子容貌姣好", syns: ["天香國色","風華絕代","冠絕群芳","傾國傾城","沉魚落雁","明眸皓齒","花容月貌","風姿綽約"] },
+  { id: 3, main: "披星戴月", meaning: "形容早出晚歸旅途勞累", syns: ["櫛風沐雨","風塵僕僕","舟車勞頓","餐風露宿"] },
+  { id: 4, main: "否極泰來", meaning: "情況壞到極點後逐漸好轉", syns: ["撥雲見日","柳暗花明","峰迴路轉","枯木逢春","時來運轉","化險為夷"] },
+  { id: 5, main: "蚍蜉撼樹", meaning: "比喻不自量力", syns: ["班門弄斧","以卵擊石","螳臂當車","夸父逐日"] },
+  { id: 6, main: "目光如豆", meaning: "目光短淺器識狹隘", syns: ["井底之蛙","鼠目寸光","盲人摸象","扣槃捫燭","管窺蠡測"] },
+  { id: 7, main: "滿腹經綸", meaning: "形容人才識豐富具處理大事才能", syns: ["才高八斗","學富五車","七步之才","腹笥便便"] },
+  { id: 8, main: "目不識丁", meaning: "不識字或毫無學問", syns: ["不學無術","不識之無","胸無點墨","腹笥甚儉","吳下阿蒙","酒囊飯袋","朽木糞牆"] },
+  { id: 9, main: "梅妻鶴子", meaning: "比喻清高或隱居", syns: ["閒雲野鶴","高臥東山","枕流漱石","泥塗軒冕"] },
+  { id: 10, main: "莫逆之交", meaning: "心意相投的好朋友", syns: ["管鮑之交","金石之交","八拜之交","忘年之交","刎頸之交","金蘭之交","布衣之交"] },
+  { id: 11, main: "名垂竹帛", meaning: "名聲流傳於史籍", syns: ["垂名千古","名垂不朽","流芳百世","日月同昭"] },
+  { id: 12, main: "摩肩接踵", meaning: "形容人多擁擠不堪", syns: ["人山人海","水洩不通","比肩繼踵","萬人空巷","車水馬龍","過江之鯽","萬頭攢動"] },
+  { id: 13, main: "焚膏繼晷", meaning: "夜以繼日地勤讀不怠", syns: ["夙夜匪懈","鍥而不捨","韋編三絕","口舌成瘡","牛角掛書","懸梁刺股","鑿壁偷光","囊螢映雪"] },
+  { id: 14, main: "飛黃騰達", meaning: "比喻得意於仕途", syns: ["一帆風順","一步登天","平步青雲","扶搖直上","青雲直上","鳶飛戾天","官運亨通","春風得意"] },
+  { id: 15, main: "得隴望蜀", meaning: "貪得無厭不知滿足", syns: ["求索無厭","得寸進尺","利慾薰心","利令智昏"] },
+  { id: 16, main: "簞瓢屢空", meaning: "形容生活極為貧窮缺乏食物", syns: ["簞食瓢飲","寅吃卯糧","捉襟見肘","短褐穿結","環堵蕭然","左支右絀","身無長物","阮囊羞澀"] },
+  { id: 17, main: "滴水穿石", meaning: "有志者事竟成", syns: ["愚公移山","磨石作鍼","駑馬十駕"] },
+  { id: 18, main: "彈丸之地", meaning: "比喻很小的地方", syns: ["尺寸之地","立錐之地","區區之地"] },
+  { id: 19, main: "探囊取物", meaning: "比喻事情極容易辦到", syns: ["一蹴可幾","唾手可得","反掌折枝","運之掌上","甕中捉鱉","摧枯拉朽"] },
+  { id: 20, main: "天壤之別", meaning: "比喻差別極大", syns: ["天淵之別","霄壤之別","判若雲泥","大相逕庭"] },
+  { id: 21, main: "頭角崢嶸", meaning: "形容才華洋溢能力出眾的年輕人", syns: ["一時之選","出類拔萃","鶴立雞群","冠絕群倫"] },
+  { id: 22, main: "難分軒輊", meaning: "難分高低", syns: ["勢均力敵","旗鼓相當","並駕齊驅","伯仲之間","一時瑜亮","分庭抗禮","相提並論","平分秋色"] },
+  { id: 23, main: "臨渴掘井", meaning: "事到臨頭才想法子", syns: ["臨陣磨槍","江心補漏"] },
+  { id: 24, main: "濫竽充數", meaning: "比喻沒有真才實學混在行家中充數", syns: ["坐領乾薪","尸位素餐"] },
+  { id: 25, main: "爐火純青", meaning: "比喻學問技術到達精純完美境地", syns: ["出神入化","維妙維肖","栩栩如生","入木三分","力透紙背","登峰造極","鞭辟入裡","目無全牛"] },
+  { id: 26, main: "寥若晨星", meaning: "形容數量稀少", syns: ["屈指可數","區區之數","微乎其微","九牛一毛"] },
+  { id: 27, main: "光陰荏苒", meaning: "光陰易逝", syns: ["日月如梭","白駒過隙","歲月不居","歲不我與"] },
+  { id: 28, main: "刻舟求劍", meaning: "拘泥固執不知變通", syns: ["墨守成規","食古不化","膠柱鼓瑟","削足適履"] },
+  { id: 29, main: "口碑載道", meaning: "到處都是稱頌的聲音", syns: ["有口皆碑","名噪一時","膾炙人口","如雷貫耳"] },
+  { id: 30, main: "戶限為穿", meaning: "形容來訪的人數眾多", syns: ["高朋滿座","門庭若市"] },
+  { id: 31, main: "浩如煙海", meaning: "廣大繁多形容書籍文獻非常豐富", syns: ["不可勝數","不勝枚舉","指不勝屈","車載斗量","多如牛毛","多如繁星","汗牛充棟"] },
+  { id: 32, main: "近朱者赤", meaning: "環境對人的正面影響", syns: ["麻中蓬直"] },
+  { id: 33, main: "近墨者黑", meaning: "環境對人的負面影響", syns: ["白沙在涅","橘化為枳","一傅眾咻"] },
+  { id: 34, main: "見微知著", meaning: "因小見大明於辨識", syns: ["明察秋毫","洞若觀火","一葉知秋","目光如炬"] },
+  { id: 35, main: "咎由自取", meaning: "所有的責難災禍都是自己找來的", syns: ["自作自受","自掘墳墓","自食惡果","作法自斃","自毀長城"] },
+  { id: 36, main: "疾風勁草", meaning: "堅守節操", syns: ["嚴霜識木","松柏後凋","雞鳴不已"] },
+  { id: 37, main: "鏡花水月", meaning: "比喻空幻不實在", syns: ["空中樓閣","海市蜃樓","黃粱一夢","南柯一夢"] },
+  { id: 38, main: "劍拔弩張", meaning: "情勢緊張或聲勢逼人", syns: ["一觸即發","如箭在弦"] },
+  { id: 39, main: "集腋成裘", meaning: "比喻積少成多", syns: ["積土成山","積水成淵","聚沙成塔","聚川成海"] },
+  { id: 40, main: "雞皮鶴髮", meaning: "形容老人的形貌", syns: ["老態龍鍾","蒼顏皓首","齒危髮禿","童顏鶴髮"] },
+  { id: 41, main: "舉案齊眉", meaning: "比喻夫妻相敬如賓", syns: ["比翼連理","伉儷情深","鶼鰈情深","琴瑟和鳴","相敬如賓","鳳凰于飛","鸞鳳和鳴","魚水和諧"] },
+  { id: 42, main: "黔驢技窮", meaning: "技能使完露出虛弱本質", syns: ["一籌莫展","束手無策","捉襟見肘","左支右絀"] },
+  { id: 43, main: "罄竹難書", meaning: "罪狀之多難以寫盡", syns: ["擢髮難數","惡貫滿盈"] },
+  { id: 44, main: "心無旁騖", meaning: "專一心思", syns: ["念茲在茲","用志不分","心無鴻鵠","專心致志"] },
+  { id: 45, main: "行不由徑", meaning: "比喻行事光明正大不投機取巧", syns: ["高風亮節","冰清玉潔","光風霽月","俯仰無愧","嶔崎磊落","守身如玉","一介不取","兩袖清風"] },
+  { id: 46, main: "兄弟鬩牆", meaning: "比喻內部不和睦", syns: ["同室操戈","煮豆燃萁"] },
+  { id: 47, main: "信口雌黃", meaning: "比喻不顧事實真相隨意批評", syns: ["挑撥離間","撥弄是非","信口開河","信口胡謅","無稽之談","含血噴人","大放厥詞","流言蜚語"] },
+  { id: 48, main: "曉風殘月", meaning: "天將破曉", syns: ["月落星沉","月淡星稀","曉月殘星","雞鳴月落"] },
+  { id: 49, main: "行將就木", meaning: "比喻年紀已大壽命將盡", syns: ["奄奄一息","命若游絲","彌留之際","沉痾難起","日薄西山","殘生將盡","風中之燭"] },
+  { id: 50, main: "支支吾吾", meaning: "說話含混不清搪塞了事", syns: ["支吾其詞","含糊其詞","閃爍其詞","吞吞吐吐"] },
+  { id: 51, main: "眾口鑠金", meaning: "眾口同聲積非成是", syns: ["三人成虎","曾參殺人","人言可畏"] },
+  { id: 52, main: "枝葉扶疏", meaning: "形容樹木茂盛", syns: ["蓊蓊鬱鬱","鬱鬱蔥蔥"] },
+  { id: 53, main: "春花秋月", meaning: "比喻美好的時光和景物", syns: ["良辰美景","秋月春風"] },
+  { id: 54, main: "師心自用", meaning: "剛愎任性自以為是", syns: ["剛愎自用","目空一切","夜郎自大","恃才傲物"] },
+  { id: 55, main: "舌粲蓮花", meaning: "形容口才好", syns: ["口若懸河","天花亂墜","侃侃而談","滔滔不絕","談吐風生","伶牙俐齒","口沫橫飛"] },
+  { id: 56, main: "食言而肥", meaning: "說話不守信用", syns: ["出爾反爾","言而無信"] },
+  { id: 57, main: "如火如荼", meaning: "形容氣勢蓬勃熱烈", syns: ["方興未艾","風起雲湧","旭日升天","如日中天"] },
+  { id: 58, main: "人生朝露", meaning: "比喻生命短促", syns: ["蜉蝣天地","人生幾何","人生如寄","人生如夢"] },
+  { id: 59, main: "如坐針氈", meaning: "心神不寧片刻難安", syns: ["毛骨悚然","魂不附體","怵目驚心","七上八下","忐忑不安","惴惴不安","寢不安席","芒刺在背"] },
+  { id: 60, main: "自出機杼", meaning: "獨創新意不同流俗", syns: ["匠心獨運","別出心裁","另闢蹊徑","別開生面"] },
+  { id: 61, main: "草菅人命", meaning: "輕視人命濫殺無辜", syns: ["魚肉百姓","荼毒生靈","作威作福"] },
+  { id: 62, main: "寸陰尺璧", meaning: "光陰可貴", syns: ["一刻千金","寸陰是競"] }
+];
+
+function esc(s) {
+  return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+// ==========================================
+// 2. Web Audio API 合成音效（零外部音效檔）
+// ==========================================
+let soundEnabled = true;
+let audioCtx = null;
+
+function initAudio() {
+  if (!audioCtx) {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (AC) audioCtx = new AC();
+  }
+  if (audioCtx && audioCtx.state === 'suspended') {
+    audioCtx.resume();
+  }
+}
+
+function playTone(freq, type, duration, delay = 0, vol = 0.15) {
+  if (!soundEnabled) return;
+  try {
+    initAudio();
+    if (!audioCtx) return;
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, audioCtx.currentTime + delay);
+    gain.gain.setValueAtTime(vol, audioCtx.currentTime + delay);
+    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + delay + duration);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start(audioCtx.currentTime + delay);
+    osc.stop(audioCtx.currentTime + delay + duration);
+  } catch (e) {}
+}
+
+function sfxCorrect(combo = 1) {
+  const boost = Math.min(combo * 25, 250);
+  playTone(523.25 + boost, 'sine', 0.14, 0, 0.16);
+  playTone(659.25 + boost, 'sine', 0.22, 0.08, 0.18);
+}
+
+function sfxWrong() {
+  playTone(220, 'triangle', 0.18, 0, 0.18);
+  playTone(185, 'triangle', 0.25, 0.12, 0.18);
+}
+
+function sfxComplete() {
+  playTone(523.25, 'sine', 0.15, 0, 0.16);
+  playTone(659.25, 'sine', 0.15, 0.1, 0.16);
+  playTone(783.99, 'sine', 0.15, 0.2, 0.16);
+  playTone(1046.5, 'sine', 0.35, 0.3, 0.2);
+}
+
+function toggleSound() {
+  soundEnabled = !soundEnabled;
+  document.getElementById('sound-btn').textContent = soundEnabled ? '🔊 音效' : '🔇 靜音';
+  try { localStorage.setItem(STORAGE_KEY + '_sound', soundEnabled ? '1' : '0'); } catch (e) {}
+  if (soundEnabled) playTone(587.33, 'sine', 0.1, 0, 0.1);
+}
+
+// ==========================================
+// 3. LocalStorage 狀態管理
+// ==========================================
+const STORAGE_KEY = 'zh_lit_battle_v1';
+let appState = {
+  score: 0,
+  maxCombo: 0,
+  mistakes: [] // { id, type, word, answer, tip }
+};
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      appState.score = parsed.score || 0;
+      appState.maxCombo = parsed.maxCombo || 0;
+      appState.mistakes = Array.isArray(parsed.mistakes) ? parsed.mistakes : [];
+    }
+    if (localStorage.getItem(STORAGE_KEY + '_sound') === '0') {
+      soundEnabled = false;
+      document.getElementById('sound-btn').textContent = '🔇 靜音';
+    }
+  } catch (e) {}
+  updateDashboard();
+}
+
+function saveState() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+  } catch (e) {}
+  updateDashboard();
+}
+
+function updateDashboard() {
+  document.getElementById('hdr-score').textContent = appState.score;
+  document.getElementById('hdr-combo').textContent = appState.maxCombo;
+  document.getElementById('dash-score').textContent = appState.score;
+  document.getElementById('dash-combo').textContent = appState.maxCombo;
+  document.getElementById('dash-mistakes').textContent = appState.mistakes.length;
+  document.getElementById('home-mistake-hint').textContent = `目前有 ${appState.mistakes.length} 題待複習`;
+  document.getElementById('tab-m-count').textContent = appState.mistakes.length;
+}
+
+function recordMistake(item) {
+  if (!appState.mistakes.some(m => m.id === item.id)) {
+    appState.mistakes.push(item);
+    saveState();
+  }
+}
+
+function removeMistake(id) {
+  appState.mistakes = appState.mistakes.filter(m => m.id !== id);
+  saveState();
+}
+
+// ==========================================
+// 4. 頁面切換工具
+// ==========================================
+let timerInterval = null;
+
+function switchView(viewId) {
+  clearInterval(timerInterval);
+  closeModal();
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.getElementById(viewId).classList.add('active');
+  window.scrollTo(0, 0);
+}
+
+function goHome() {
+  switchView('view-home');
+  updateDashboard();
+}
+
+function shuffle(arr) {
+  const copy = [...arr];
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
+
+// ==========================================
+// 5. 模式一：題辭分類王 ／ 模式三：陷阱大魔王 ／ 模式四：錯題特訓
+// ==========================================
+let quizQueue = [];
+let quizIndex = 0;
+let currentCombo = 0;
+let currentQuizMode = 'tici'; // 'tici' | 'boss' | 'mistake'
+let quizCorrectCount = 0;
+let answeredCurrent = false;
+let lastTiciTheme = '全範圍大亂鬥';
+
+const THEMES = ["婚嫁生育篇", "祝壽慶賀篇", "哀輓追思篇", "百業開業篇", "才藝校園篇"];
+const THEME_DESC = {
+  "婚嫁生育篇": "賀生男、生女、雙胞胎、生孫、訂婚、結婚、嫁女",
+  "祝壽慶賀篇": "祝壽通用、男壽、女壽、夫妻雙壽、遷居、新居落成",
+  "哀輓追思篇": "哀輓通用、男喪、女喪、父母、師長、兄弟、友人、政商軍警",
+  "百業開業篇": "商店、書店、醫院診所、飯店、工廠、報社、政績、民代",
+  "才藝校園篇": "作文、書法、演講、歌唱、戲劇、體育武術、師長校慶、畢業"
+};
+
+function showTiciTopics() {
+  const themes = [
+    { name: "全範圍大亂鬥", desc: `${TICI_GROUPS.length} 種場合、${ALL_TICI.length} 個題辭隨機抽 20 題`, count: ALL_TICI.length },
+    ...THEMES.map(t => ({ name: t, desc: THEME_DESC[t], count: ALL_TICI.filter(x => x.theme === t).length }))
+  ];
+
+  document.getElementById('topic-list').innerHTML = themes.map(t => `
+    <div class="topic-btn" onclick="startTiciQuiz('${t.name}')">
+      <div class="t-title">
+        <span>${t.name}</span>
+        <span class="cnt">${t.count} 題</span>
+      </div>
+      <div class="t-sub">${t.desc}</div>
+    </div>
+  `).join('');
+
+  switchView('view-tici-topics');
+}
+
+function startTiciQuiz(themeName) {
+  currentQuizMode = 'tici';
+  lastTiciTheme = themeName;
+  const pool = themeName === "全範圍大亂鬥" ? ALL_TICI : ALL_TICI.filter(x => x.theme === themeName);
+  // 每輪抽 15 題（全範圍抽 20 題）
+  const limit = themeName === "全範圍大亂鬥" ? 20 : Math.min(15, pool.length);
+  quizQueue = shuffle(pool).slice(0, limit).map(item => buildTiciQuestion(item));
+  quizIndex = 0;
+  currentCombo = 0;
+  quizCorrectCount = 0;
+
+  document.getElementById('quiz-mode-label').textContent = themeName;
+  document.getElementById('boss-timer-wrap').style.display = 'none';
+  switchView('view-quiz');
+  renderQuestion();
+}
+
+function buildTiciQuestion(item) {
+  const allCats = [...new Set(TICI_GROUPS.map(g => g.cat))]
+    .filter(c => c !== item.cat && !catConflict(c, item.cat));
+  // 一半干擾項挑同主題（比較有鑑別度），其餘隨機
+  const sameTheme = shuffle(allCats.filter(c => TICI_GROUPS.find(g => g.cat === c).theme === item.theme)).slice(0, 2);
+  const others = shuffle(allCats.filter(c => !sameTheme.includes(c))).slice(0, 3 - sameTheme.length);
+  const options = shuffle([item.cat, ...sameTheme, ...others]);
+  return {
+    id: item.id,
+    type: 'tici',
+    promptLabel: '這個題辭要送給哪個場合？',
+    word: item.word,
+    answer: item.cat,
+    options: options,
+    tip: item.tip
+  };
+}
+
+function buildIdiomQuestion(g, label) {
+  const otherMeanings = IDIOM_GROUPS.filter(x => x.id !== g.id).map(x => x.meaning);
+  return {
+    id: "idiom_" + g.id,
+    type: 'idiom',
+    promptLabel: label,
+    word: g.main,
+    answer: g.meaning,
+    options: shuffle([g.meaning, ...shuffle(otherMeanings).slice(0, 3)]),
+    tip: `同義家族成員：${g.syns.join('、')}`
+  };
+}
+
+// 模式三：易混淆陷阱大魔王（10 題限時）
+const BOSS_POOLS = [
+  ["祝男壽", "祝女壽", "祝夫妻雙壽", "哀輓男喪", "哀輓女喪"],
+  ["賀醫院診所開業", "頌揚師長校慶", "哀輓師長喪", "賀書店出版業"],
+  ["賀作文比賽", "賀書法比賽", "賀演講比賽", "賀歌唱比賽", "賀戲劇比賽"],
+  ["賀遷居", "賀新居落成", "賀商店開業", "賀飯店旅館開業"]
+];
+
+function startBossMode() {
+  currentQuizMode = 'boss';
+  const trapCats = [...new Set(BOSS_POOLS.flat())];
+  const trapTici = ALL_TICI.filter(x => trapCats.includes(x.cat));
+  const selectedTici = shuffle(trapTici).slice(0, 7).map(item => {
+    // 干擾項挑同一組最容易搞混的場合
+    const pool = BOSS_POOLS.find(p => p.includes(item.cat)).filter(c => c !== item.cat);
+    const options = shuffle([item.cat, ...shuffle(pool).slice(0, 3)]);
+    return {
+      id: item.id,
+      type: 'tici',
+      promptLabel: '⚠️ 陷阱題！要送給哪個場合？',
+      word: item.word,
+      answer: item.cat,
+      options: options,
+      tip: item.tip
+    };
+  });
+
+  // 再混入 3 題成語釋義題
+  const selectedIdioms = shuffle(IDIOM_GROUPS).slice(0, 3).map(g => buildIdiomQuestion(g, '⚠️ 成語陷阱！選出正確意思'));
+
+  quizQueue = shuffle([...selectedTici, ...selectedIdioms]);
+  quizIndex = 0;
+  currentCombo = 0;
+  quizCorrectCount = 0;
+
+  document.getElementById('quiz-mode-label').textContent = '👹 陷阱大魔王';
+  document.getElementById('boss-timer-wrap').style.display = 'block';
+  switchView('view-quiz');
+  renderQuestion();
+}
+
+// 模式四：錯題特訓
+function startMistakeTraining() {
+  if (appState.mistakes.length === 0) return;
+  const queue = shuffle(appState.mistakes).map(m => {
+    if (m.type === 'tici') {
+      const found = ALL_TICI.find(x => x.id === m.id);
+      if (found) return buildTiciQuestion(found);
+      return null;
+    }
+    const foundIdiom = IDIOM_GROUPS.find(g => "idiom_" + g.id === m.id);
+    if (foundIdiom) return buildIdiomQuestion(foundIdiom, '🚑 錯題急救！選出正確意思');
+    return null;
+  }).filter(Boolean);
+
+  if (queue.length === 0) return;
+  currentQuizMode = 'mistake';
+  quizQueue = queue;
+  quizIndex = 0;
+  currentCombo = 0;
+  quizCorrectCount = 0;
+  document.getElementById('quiz-mode-label').textContent = '🚑 錯題特訓';
+  document.getElementById('boss-timer-wrap').style.display = 'none';
+  switchView('view-quiz');
+  renderQuestion();
+}
+
+function renderQuestion() {
+  clearInterval(timerInterval);
+  answeredCurrent = false;
+  const q = quizQueue[quizIndex];
+  document.getElementById('q-progress').textContent = `第 ${quizIndex + 1} / ${quizQueue.length} 題`;
+  document.getElementById('q-prompt').textContent = q.promptLabel;
+  document.getElementById('q-word').textContent = q.word;
+  document.getElementById('quiz-combo').textContent = `🔥 ${currentCombo} 連擊`;
+
+  const mBox = document.getElementById('q-mnemonic');
+  mBox.textContent = "💡 記憶口訣：" + q.tip;
+  mBox.classList.remove('show');
+  // 大魔王是限時考試，不給偷看
+  document.getElementById('btn-mnemonic').style.display = currentQuizMode === 'boss' ? 'none' : 'inline-block';
+
+  document.getElementById('q-feedback').classList.remove('show');
+
+  const optContainer = document.getElementById('q-options');
+  optContainer.classList.toggle('long', q.type === 'idiom');
+  optContainer.innerHTML = q.options.map(opt => `
+    <button class="opt-btn" data-val="${esc(opt)}" onclick="handleAnswer(this)">${esc(opt)}</button>
+  `).join('');
+
+  window.scrollTo(0, 0);
+
+  if (currentQuizMode === 'boss') {
+    startBossTimer();
+  }
+}
+
+function startBossTimer() {
+  const bar = document.getElementById('boss-timer-bar');
+  let timeLeft = 100; // 10 秒（100 × 100ms）
+  bar.style.width = '100%';
+  bar.style.backgroundColor = 'var(--primary)';
+
+  timerInterval = setInterval(() => {
+    timeLeft -= 1;
+    bar.style.width = timeLeft + '%';
+    if (timeLeft <= 30) bar.style.backgroundColor = 'var(--danger)';
+    if (timeLeft <= 0) {
+      clearInterval(timerInterval);
+      handleTimeout();
+    }
+  }, 100);
+}
+
+function revealAnswer(q) {
+  document.querySelectorAll('.opt-btn').forEach(btn => {
+    btn.disabled = true;
+    if (btn.dataset.val === q.answer) btn.classList.add('correct');
+  });
+  document.getElementById('q-mnemonic').classList.add('show');
+  document.getElementById('btn-next').textContent = quizIndex + 1 >= quizQueue.length ? '看結果 🏁' : '下一題 →';
+}
+
+function handleTimeout() {
+  if (answeredCurrent) return;
+  answeredCurrent = true;
+  sfxWrong();
+  currentCombo = 0;
+  document.getElementById('quiz-combo').textContent = `🔥 0 連擊`;
+  const q = quizQueue[quizIndex];
+  revealAnswer(q);
+
+  recordMistake({ id: q.id, type: q.type, word: q.word, answer: q.answer, tip: q.tip });
+  document.getElementById('fb-title').textContent = '⏰ 時間到！正解是「' + q.answer + '」';
+  document.getElementById('fb-title').style.color = 'var(--danger)';
+  document.getElementById('fb-sub').textContent = '已收進「錯題急救包」';
+  document.getElementById('q-feedback').classList.add('show');
+}
+
+function toggleMnemonic() {
+  document.getElementById('q-mnemonic').classList.toggle('show');
+}
+
+function handleAnswer(btnEl) {
+  if (answeredCurrent) return;
+  answeredCurrent = true;
+  clearInterval(timerInterval);
+
+  const q = quizQueue[quizIndex];
+  const isCorrect = btnEl.dataset.val === q.answer;
+  revealAnswer(q);
+
+  if (isCorrect) {
+    currentCombo++;
+    quizCorrectCount++;
+    const earned = 10 + Math.min(currentCombo * 2, 20);
+    appState.score += earned;
+    if (currentCombo > appState.maxCombo) appState.maxCombo = currentCombo;
+    sfxCorrect(currentCombo);
+
+    if (currentQuizMode === 'mistake') {
+      removeMistake(q.id);
+    }
+    saveState();
+
+    document.getElementById('quiz-combo').textContent = `🔥 ${currentCombo} 連擊`;
+    document.getElementById('fb-title').textContent = `🎉 答對了！（+${earned} 分）`;
+    document.getElementById('fb-title').style.color = 'var(--success)';
+    document.getElementById('fb-sub').textContent = currentQuizMode === 'mistake' ? '太棒了！這題已移出錯題急救包' : '看一下上面的口訣，印象更深刻！';
+  } else {
+    btnEl.classList.add('wrong');
+    currentCombo = 0;
+    sfxWrong();
+    recordMistake({ id: q.id, type: q.type, word: q.word, answer: q.answer, tip: q.tip });
+
+    document.getElementById('quiz-combo').textContent = `🔥 0 連擊`;
+    document.getElementById('fb-title').textContent = `😅 差一點！正解是「${q.answer}」`;
+    document.getElementById('fb-title').style.color = 'var(--danger)';
+    document.getElementById('fb-sub').textContent = '已收進「錯題急救包」，之後可以一鍵複習！';
+  }
+
+  document.getElementById('q-feedback').classList.add('show');
+}
+
+function nextQuestion() {
+  quizIndex++;
+  if (quizIndex >= quizQueue.length) {
+    sfxComplete();
+    showResultModal();
+  } else {
+    renderQuestion();
+  }
+}
+
+function showResultModal() {
+  const rate = Math.round((quizCorrectCount / quizQueue.length) * 100);
+  document.getElementById('modal-emoji').textContent = rate >= 80 ? '🏆' : '💪';
+  document.getElementById('modal-title').textContent = `答對 ${quizCorrectCount} / ${quizQueue.length} 題（${rate}%）`;
+  document.getElementById('modal-desc').textContent = rate === 100 ? '太神啦！全部答對，記憶力滿點！' : '答錯的題目都放進「錯題急救包」囉！';
+
+  document.getElementById('modal-retry-btn').onclick = () => {
+    closeModal();
+    if (currentQuizMode === 'boss') startBossMode();
+    else if (currentQuizMode === 'mistake') {
+      if (appState.mistakes.length > 0) startMistakeTraining();
+      else goHome();
+    } else {
+      startTiciQuiz(lastTiciTheme);
+    }
+  };
+  document.getElementById('result-modal').classList.add('show');
+}
+
+function closeModal() {
+  document.getElementById('result-modal').classList.remove('show');
+}
+
+// ==========================================
+// 6. 模式二：成語家族特務配對
+// ==========================================
+let matchRoundCount = 0;
+let matchCaptains = []; // { group, targetSyns, matchedSyns }
+let selectedCaptainIdx = 0;
+let currentMemberCards = [];
+
+function setMatchStatus(text, kind) {
+  const bar = document.getElementById('match-status-bar');
+  bar.textContent = text;
+  const colors = {
+    info: ['var(--secondary-light)', 'var(--secondary)'],
+    ok: ['var(--success-light)', 'var(--success)'],
+    bad: ['var(--danger-light)', 'var(--danger)']
+  }[kind];
+  bar.style.backgroundColor = colors[0];
+  bar.style.color = colors[1];
+}
+
+function startIdiomMatch() {
+  matchRoundCount++;
+  document.getElementById('match-round-lbl').textContent = `第 ${matchRoundCount} 回合`;
+  document.getElementById('match-next-wrap').style.display = 'none';
+  setMatchStatus('👆 先點一位「特務隊長」，再點屬於他的 2 位「同義隊員」！', 'info');
+
+  // 隨機挑 4 組，成員不能重複（例如「捉襟見肘」同時屬於兩個家族，同場出現會變成兩個正解）
+  const picked = [];
+  const used = new Set();
+  for (const g of shuffle(IDIOM_GROUPS)) {
+    const words = [g.main, ...g.syns];
+    if (words.some(w => used.has(w))) continue;
+    words.forEach(w => used.add(w));
+    picked.push(g);
+    if (picked.length === 4) break;
+  }
+  matchCaptains = picked.map(g => ({
+    group: g,
+    targetSyns: shuffle(g.syns).slice(0, 2),
+    matchedSyns: []
+  }));
+  selectedCaptainIdx = 0;
+
+  let memberCards = [];
+  matchCaptains.forEach((c, idx) => {
+    c.targetSyns.forEach(syn => memberCards.push({ word: syn, captainIdx: idx, matched: false }));
+  });
+  currentMemberCards = shuffle(memberCards);
+
+  renderMatchBoard();
+  switchView('view-match');
+}
+
+function renderMatchBoard() {
+  document.getElementById('match-captains').innerHTML = matchCaptains.map((c, idx) => {
+    const need = c.targetSyns.length;
+    const isDone = c.matchedSyns.length === need;
+    const isSel = idx === selectedCaptainIdx && !isDone;
+    return `
+      <div class="captain-card ${isSel ? 'selected' : ''} ${isDone ? 'completed' : ''}" onclick="selectCaptain(${idx})">
+        <div class="captain-word">
+          <span>${c.group.main}</span>
+          <span class="cnt" style="color:${isDone ? 'var(--success)' : 'var(--primary)'};">
+            ${isDone ? '✅' : `${c.matchedSyns.length}/${need}`}
+          </span>
+        </div>
+        <div class="captain-slots">
+          ${c.targetSyns.map((_, i) => `<div class="slot-pill ${c.matchedSyns[i] ? 'filled' : ''}">${c.matchedSyns[i] || '隊員 ' + (i + 1)}</div>`).join('')}
+        </div>
+        ${isDone ? `<div class="captain-meaning">📖 ${c.group.meaning}</div>` : ''}
+      </div>
+    `;
+  }).join('');
+
+  document.getElementById('match-members').innerHTML = currentMemberCards.map((m, mIdx) => `
+    <div class="member-card ${m.matched ? 'matched' : ''}" id="mem-${mIdx}" onclick="pickMember(${mIdx})">${m.word}</div>
+  `).join('');
+}
+
+function selectCaptain(idx) {
+  const c = matchCaptains[idx];
+  if (c.matchedSyns.length === c.targetSyns.length) return;
+  selectedCaptainIdx = idx;
+  playTone(440, 'sine', 0.08, 0, 0.08);
+  renderMatchBoard();
+}
+
+function pickMember(mIdx) {
+  const member = currentMemberCards[mIdx];
+  if (member.matched) return;
+
+  const activeCap = matchCaptains[selectedCaptainIdx];
+  if (!activeCap || activeCap.matchedSyns.length === activeCap.targetSyns.length) return;
+
+  if (member.captainIdx === selectedCaptainIdx) {
+    member.matched = true;
+    activeCap.matchedSyns.push(member.word);
+    appState.score += 15;
+    saveState();
+    sfxCorrect(2);
+    setMatchStatus(`✅ 「${member.word}」歸隊【${activeCap.group.main}】家族！`, 'ok');
+
+    // 這位隊長湊齊了，自動跳到下一位還沒完成的
+    if (activeCap.matchedSyns.length === activeCap.targetSyns.length) {
+      const nextIdx = matchCaptains.findIndex(c => c.matchedSyns.length < c.targetSyns.length);
+      if (nextIdx !== -1) selectedCaptainIdx = nextIdx;
+    }
+
+    renderMatchBoard();
+
+    if (matchCaptains.every(c => c.matchedSyns.length === c.targetSyns.length)) {
+      sfxComplete();
+      setMatchStatus('🏆 太厲害了！4 個成語家族全部集結（意思都解鎖了，看一下再走）！', 'ok');
+      document.getElementById('match-next-wrap').style.display = 'block';
+    }
+  } else {
+    sfxWrong();
+    const el = document.getElementById(`mem-${mIdx}`);
+    el.classList.add('error');
+    setTimeout(() => el.classList.remove('error'), 350);
+
+    recordMistake({
+      id: "idiom_" + activeCap.group.id,
+      type: 'idiom',
+      word: activeCap.group.main,
+      answer: activeCap.group.meaning,
+      tip: `同義家族成員：${activeCap.group.syns.join('、')}`
+    });
+
+    setMatchStatus(`❌ 「${member.word}」不是【${activeCap.group.main}】家族的喔！提示：${activeCap.group.meaning}`, 'bad');
+  }
+}
+
+// ==========================================
+// 7. 模式四：錯題急救包 & 隨身搜尋圖鑑
+// ==========================================
+let dictFilter = 'all';
+
+function openNotebook(tab) {
+  switchView('view-notebook');
+  switchNotebookTab(tab);
+}
+
+function switchNotebookTab(tab) {
+  document.getElementById('tab-mistakes').classList.toggle('active', tab === 'mistakes');
+  document.getElementById('tab-dict').classList.toggle('active', tab === 'dict');
+  document.getElementById('pane-mistakes').style.display = tab === 'mistakes' ? 'block' : 'none';
+  document.getElementById('pane-dict').style.display = tab === 'dict' ? 'block' : 'none';
+
+  if (tab === 'mistakes') renderMistakes();
+  else renderDict();
+}
+
+function renderMistakes() {
+  const list = document.getElementById('mistake-list');
+  document.getElementById('btn-train-mistakes').style.display = appState.mistakes.length > 0 ? 'inline-flex' : 'none';
+
+  if (appState.mistakes.length === 0) {
+    list.innerHTML = `
+      <div class="empty-state">
+        <div style="font-size:40px; margin-bottom:8px;">✨</div>
+        <strong>錯題急救包是空的！</strong>
+        <p style="margin:6px 0 0; font-size:14px;">還沒答錯任何題目，或是已經全部複習完畢囉！</p>
+      </div>
+    `;
+    return;
+  }
+
+  list.innerHTML = appState.mistakes.map(m => `
+    <div class="mistake-card">
+      <div>
+        <div class="m-head">
+          <strong style="font-size:18px;">${esc(m.word)}</strong>
+          <span class="dict-cat" style="background:var(--danger-light); color:var(--danger);">${esc(m.answer)}</span>
+        </div>
+        <div style="font-size:13px; color:var(--text-muted);">${esc(m.tip)}</div>
+      </div>
+      <button class="icon-btn" onclick="removeMistake('${esc(m.id)}'); renderMistakes();">已學會 ✓</button>
+    </div>
+  `).join('');
+}
+
+function setDictFilter(filter, btnEl) {
+  dictFilter = filter;
+  document.querySelectorAll('.f-pill').forEach(p => p.classList.remove('active'));
+  btnEl.classList.add('active');
+  renderDict();
+}
+
+function renderDict() {
+  const kw = document.getElementById('dict-search').value.trim();
+  const list = document.getElementById('dict-list');
+  const results = [];
+
+  if (dictFilter === 'all' || dictFilter === 'tici') {
+    ALL_TICI.forEach(t => {
+      if (!kw || t.word.includes(kw) || t.cat.includes(kw) || t.theme.includes(kw) || t.tip.includes(kw)) {
+        results.push(`
+          <div class="dict-item">
+            <div class="dict-item-head">
+              <span class="dict-word">${t.word}</span>
+              <span class="dict-cat">題辭 • ${t.cat}</span>
+            </div>
+            <div class="dict-body">${t.tip}</div>
+          </div>
+        `);
+      }
+    });
+  }
+
+  if (dictFilter === 'all' || dictFilter === 'idiom') {
+    IDIOM_GROUPS.forEach(g => {
+      const synStr = g.syns.join('、');
+      if (!kw || g.main.includes(kw) || g.meaning.includes(kw) || synStr.includes(kw)) {
+        results.push(`
+          <div class="dict-item">
+            <div class="dict-item-head">
+              <span class="dict-word">${g.main}</span>
+              <span class="dict-cat" style="background:var(--primary-light); color:var(--primary);">義近成語 • ${g.meaning}</span>
+            </div>
+            <div class="dict-body"><strong>同義家族：</strong>${synStr}</div>
+          </div>
+        `);
+      }
+    });
+  }
+
+  list.innerHTML = results.length
+    ? results.join('')
+    : `<div class="empty-state">找不到包含「${esc(kw)}」的題辭或成語，換個字試試看吧！</div>`;
+}
+
+// 啟動
+loadState();
+</script>
+</body>
+</html>
