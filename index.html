@@ -224,7 +224,7 @@
 
   .dashboard-strip {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(4, 1fr);
     gap: 10px;
   }
 
@@ -954,7 +954,7 @@
     .hero-card { padding: 20px 16px; margin-bottom: 16px; }
     .hero-title { font-size: 20px; }
     .hero-desc { font-size: 14px; }
-    .dashboard-strip { gap: 8px; }
+    .dashboard-strip { gap: 8px; grid-template-columns: repeat(2, 1fr); }
     .dash-box .num { font-size: 20px; }
     .dash-box .lbl { font-size: 11px; }
 
@@ -1302,12 +1302,16 @@
   <!-- 視圖 0：主大廳 -->
   <section id="view-home" class="view active">
     <div class="hero-card">
-      <h1 class="hero-title">把死背變直覺，輕鬆攻克段考與會考！</h1>
+      <h1 class="hero-title"><span style="white-space:nowrap">把死背變直覺，</span><span style="white-space:nowrap">輕鬆攻克段考與會考！</span></h1>
       <p class="hero-desc">收錄 <strong>226 個核心題辭</strong> 與 <strong>62 組義近成語家族</strong>。先用口訣和配對把題辭記熟，再用<strong>仿段考／會考的情境題</strong>實戰，看過兩輪就有反射記憶！</p>
       <div class="dashboard-strip">
         <div class="dash-box">
-          <div class="num" id="dash-score">0</div>
-          <div class="lbl">累計積分</div>
+          <div class="num" id="dash-answered">0</div>
+          <div class="lbl">累計作答（題）</div>
+        </div>
+        <div class="dash-box">
+          <div class="num" id="dash-rate" style="color: var(--success);">－</div>
+          <div class="lbl">答對率</div>
         </div>
         <div class="dash-box">
           <div class="num" id="dash-combo">0</div>
@@ -1730,6 +1734,8 @@ let appState = {
   score: 0,
   maxCombo: 0,
   mistakes: [], // { id, type, word, answer, tip }
+  answered: 0,   // 累計作答題數（所有玩法）
+  correct: 0,    // 累計答對題數
   seenWords: {}, // 情境題出現過的題辭次數
   seenCats: {}   // 情境題出現過的場合次數
 };
@@ -1742,6 +1748,8 @@ function loadState() {
       appState.score = parsed.score || 0;
       appState.maxCombo = parsed.maxCombo || 0;
       appState.mistakes = Array.isArray(parsed.mistakes) ? parsed.mistakes : [];
+      appState.answered = parsed.answered || 0;
+      appState.correct = parsed.correct || 0;
       appState.seenWords = parsed.seenWords || {};
       appState.seenCats = parsed.seenCats || {};
     }
@@ -1763,13 +1771,23 @@ function saveState() {
 function updateDashboard() {
   document.getElementById('hdr-score').textContent = appState.score;
   document.getElementById('hdr-combo').textContent = appState.maxCombo;
-  document.getElementById('dash-score').textContent = appState.score;
+  document.getElementById('dash-answered').textContent = appState.answered;
+  document.getElementById('dash-rate').textContent = appState.answered
+    ? Math.round(appState.correct / appState.answered * 100) + '%'
+    : '－';
   document.getElementById('dash-combo').textContent = appState.maxCombo;
   document.getElementById('dash-mistakes').textContent = appState.mistakes.length;
   document.getElementById('home-mistake-hint').textContent = `目前有 ${appState.mistakes.length} 題待複習`;
   document.getElementById('tab-m-count').textContent = appState.mistakes.length;
   const seen = ALL_TICI.filter(t => appState.seenWords[t.word]).length;
   document.getElementById('exam-coverage').textContent = `已練過 ${seen} / ${ALL_TICI.length} 個題辭`;
+}
+
+// 每答一題記一次（答對／答錯／時間到都算）
+function tally(ok) {
+  appState.answered++;
+  if (ok) appState.correct++;
+  saveState();
 }
 
 function recordMistake(item) {
@@ -2025,6 +2043,7 @@ function handleTimeout() {
   if (answeredCurrent) return;
   answeredCurrent = true;
   sfxWrong();
+  tally(false);
   currentCombo = 0;
   document.getElementById('quiz-combo').textContent = `🔥 0 連擊`;
   const q = quizQueue[quizIndex];
@@ -2049,6 +2068,7 @@ function handleAnswer(btnEl) {
   const q = quizQueue[quizIndex];
   const isCorrect = btnEl.dataset.val === q.answer;
   revealAnswer(q);
+  tally(isCorrect);
 
   if (isCorrect) {
     currentCombo++;
@@ -2214,7 +2234,7 @@ function pickMember(mIdx) {
     member.matched = true;
     activeCap.matchedSyns.push(member.word);
     appState.score += 15;
-    saveState();
+    tally(true);
     sfxCorrect(2);
     setMatchStatus(`✅ 「${member.word}」歸隊【${activeCap.group.main}】家族！`, 'ok');
 
@@ -2233,6 +2253,7 @@ function pickMember(mIdx) {
     }
   } else {
     sfxWrong();
+    tally(false);
     const el = document.getElementById(`mem-${mIdx}`);
     el.classList.add('error');
     setTimeout(() => el.classList.remove('error'), 350);
@@ -2800,6 +2821,7 @@ function answerExam(i) {
   answeredCurrent = true;
   const q = quizQueue[quizIndex];
   const ok = i === q.answer;
+  tally(ok);
 
   document.querySelectorAll('#exam-options [data-i]').forEach(el => {
     const k = +el.dataset.i;
