@@ -1133,14 +1133,92 @@
     white-space: nowrap;
   }
 
-  .basket-opt.done, .list-opt.done, .exam-table tr.done { cursor: default; }
-  .basket-opt.correct, .list-opt.correct { border-color: var(--success); background: var(--success-light); }
-  .basket-opt.wrong, .list-opt.wrong { border-color: var(--danger); background: var(--danger-light); animation: shake 0.3s ease; }
+  /* 題辭使用判斷：四個句子 */
+  .sent-list { display: flex; flex-direction: column; gap: 10px; }
+  .sent-opt {
+    display: flex;
+    gap: 8px;
+    align-items: flex-start;
+    text-align: left;
+    background: #fff;
+    border: 2px solid var(--border-line);
+    border-radius: var(--radius-md);
+    padding: 12px 14px;
+    font-size: 18px;
+    line-height: 1.7;
+    color: var(--text-main);
+    cursor: pointer;
+    box-shadow: var(--shadow-sm);
+  }
+  .sent-opt .k { color: var(--secondary); white-space: nowrap; }
+
+  /* LINE 群組 */
+  .chat-room {
+    background: #C9D8EC;
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    box-shadow: var(--shadow-sm);
+    padding-bottom: 6px;
+  }
+  .chat-head {
+    background: #2E3A4E;
+    color: #fff;
+    font-weight: 800;
+    font-size: 15px;
+    padding: 10px 14px;
+  }
+  .chat-row {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    width: 100%;
+    background: transparent;
+    border: 2px solid transparent;
+    border-radius: 14px;
+    padding: 8px 10px;
+    text-align: left;
+    cursor: pointer;
+    color: var(--text-main);
+  }
+  .chat-avatar {
+    flex-shrink: 0;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: #fff;
+    color: var(--secondary);
+    font-weight: 900;
+    font-size: 17px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .chat-body { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+  .chat-name { font-size: 13px; font-weight: 700; color: #2E3A4E; }
+  .chat-name b { color: var(--secondary); }
+  .chat-bubble {
+    background: #fff;
+    border-radius: 16px;
+    border-top-left-radius: 4px;
+    padding: 9px 13px;
+    font-size: 16px;
+    line-height: 1.6;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+  }
+  .chat-row.correct .chat-bubble { background: var(--success-light); outline: 2px solid var(--success); }
+  .chat-row.wrong .chat-bubble { background: var(--danger-light); outline: 2px solid var(--danger); }
+  .chat-row.wrong { animation: shake 0.3s ease; }
+  .chat-row.done { cursor: default; }
+
+  .basket-opt.done, .list-opt.done, .sent-opt.done, .exam-table tr.done { cursor: default; }
+  .basket-opt.correct, .list-opt.correct, .sent-opt.correct { border-color: var(--success); background: var(--success-light); }
+  .basket-opt.wrong, .list-opt.wrong, .sent-opt.wrong { border-color: var(--danger); background: var(--danger-light); animation: shake 0.3s ease; }
   .exam-table tr.correct td { background: var(--success-light); }
   .exam-table tr.wrong td { background: var(--danger-light); }
 
   @media (hover: hover) {
-    .basket-opt:not(.done):hover, .list-opt:not(.done):hover { border-color: var(--secondary); background: var(--secondary-light); }
+    .basket-opt:not(.done):hover, .list-opt:not(.done):hover, .sent-opt:not(.done):hover { border-color: var(--secondary); background: var(--secondary-light); }
+    .chat-row:not(.done):hover .chat-bubble { outline: 2px solid var(--secondary); }
     .exam-table tr.opt-row:not(.done):hover td { background: var(--secondary-light); }
   }
 
@@ -1175,6 +1253,9 @@
     .exam-table th, .exam-table td { padding: 8px 6px; }
     .exam-table th { letter-spacing: 1px; }
     .list-opt { font-size: 19px; padding: 12px 6px; }
+    .sent-opt { font-size: 16px; padding: 10px 12px; }
+    .chat-bubble { font-size: 15px; }
+    .chat-avatar { width: 34px; height: 34px; font-size: 15px; }
     .explain-box { font-size: 14px; }
   }
 
@@ -1234,10 +1315,10 @@
         <div>
           <span class="mode-tag tag-red">⭐ 模式一 • 仿段考／會考題型</span>
           <h2>會考情境題實戰</h2>
-          <p>跟考卷一樣的出題方式：家族喜事送花籃、校慶會議紀錄表格、生活情境選題辭。每題答完都有逐項解析！</p>
+          <p>跟考卷一樣的出題方式：家族喜事送花籃、學校／公司／社區紀錄表格、題辭使用判斷、LINE 群組討論。每次重新出題，沒練過的題辭優先出，答完有逐項解析！</p>
         </div>
         <div class="mode-footer">
-          <span>每輪 10 題・每次重新出題</span>
+          <span id="exam-coverage">已練過 0 / 226 個題辭</span>
           <span>開始作答 →</span>
         </div>
       </div>
@@ -1638,7 +1719,9 @@ const STORAGE_KEY = 'zh_lit_battle_v1';
 let appState = {
   score: 0,
   maxCombo: 0,
-  mistakes: [] // { id, type, word, answer, tip }
+  mistakes: [], // { id, type, word, answer, tip }
+  seenWords: {}, // 情境題出現過的題辭次數
+  seenCats: {}   // 情境題出現過的場合次數
 };
 
 function loadState() {
@@ -1649,6 +1732,8 @@ function loadState() {
       appState.score = parsed.score || 0;
       appState.maxCombo = parsed.maxCombo || 0;
       appState.mistakes = Array.isArray(parsed.mistakes) ? parsed.mistakes : [];
+      appState.seenWords = parsed.seenWords || {};
+      appState.seenCats = parsed.seenCats || {};
     }
     if (localStorage.getItem(STORAGE_KEY + '_sound') === '0') {
       soundEnabled = false;
@@ -1673,6 +1758,8 @@ function updateDashboard() {
   document.getElementById('dash-mistakes').textContent = appState.mistakes.length;
   document.getElementById('home-mistake-hint').textContent = `目前有 ${appState.mistakes.length} 題待複習`;
   document.getElementById('tab-m-count').textContent = appState.mistakes.length;
+  const seen = ALL_TICI.filter(t => appState.seenWords[t.word]).length;
+  document.getElementById('exam-coverage').textContent = `已練過 ${seen} / ${ALL_TICI.length} 個題辭`;
 }
 
 function recordMistake(item) {
@@ -2312,73 +2399,181 @@ const TRAP = {
   "哀輓父母喪": ["祝女壽", "賀生女"]
 };
 
-const SCENES = [
-  { cat: "祝男壽", who: "爺爺", ev: "家人為爺爺舉辦八十大壽的壽筵" },
-  { cat: "祝男壽", who: "外公", ev: "外公歡度七十大壽" },
-  { cat: "祝女壽", who: "奶奶", ev: "奶奶迎來八十大壽" },
-  { cat: "祝女壽", who: "外婆", ev: "全家為外婆慶祝七十歲生日" },
-  { cat: "祝夫妻雙壽", who: "外公外婆", ev: "外公外婆同慶八十大壽" },
-  { cat: "賀民意代表", who: "伯父", ev: "伯父當選民意代表" },
-  { cat: "賀政績", who: "伯公", ev: "擔任鎮長的伯公任內政績卓著" },
-  { cat: "賀結婚", who: "大姐", ev: "大姐即將與男友攜手步上紅毯" },
-  { cat: "賀訂婚", who: "表哥", ev: "表哥和女友舉行訂婚儀式" },
-  { cat: "賀嫁女", who: "姑姑", ev: "姑姑的女兒即將出嫁" },
-  { cat: "賀生男", who: "表嫂", ev: "表嫂生下一個白胖的兒子" },
-  { cat: "賀生女", who: "阿姨", ev: "阿姨剛生了一個可愛的女兒" },
-  { cat: "賀生雙胞胎", who: "嬸嬸", ev: "嬸嬸生了一對雙胞胎" },
-  { cat: "賀生孫", who: "爺爺奶奶", ev: "爺爺奶奶喜得長孫" },
-  { cat: "賀商店開業", who: "堂哥", ev: "精研廚藝多年的堂哥正籌備開一間小吃店" },
-  { cat: "賀醫院診所開業", who: "表姊", ev: "當牙醫的表姊自己開了診所" },
-  { cat: "賀書店出版業", who: "舅舅", ev: "舅舅開了一家獨立書店" },
-  { cat: "賀飯店旅館開業", who: "二叔", ev: "二叔在花蓮經營的民宿開幕" },
-  { cat: "賀工廠工藝開業", who: "姑丈", ev: "姑丈的木工工坊開業" },
-  { cat: "賀報社媒體開業", who: "小舅", ev: "小舅創辦的地方報社正式創刊" },
-  { cat: "賀遷居", who: "叔叔", ev: "叔叔一家搬進新家" },
-  { cat: "賀新居落成", who: "大伯", ev: "大伯在老家蓋的透天厝落成" },
-  { cat: "賀畢業", who: "表弟", ev: "表弟從國中畢業" },
-  { cat: "賀作文比賽", who: "妹妹", ev: "妹妹參加全市作文比賽得到第一名" },
-  { cat: "賀書法比賽", who: "弟弟", ev: "弟弟的書法作品獲得全國特優" },
-  { cat: "賀演講比賽", who: "表妹", ev: "表妹在演講比賽中奪冠" },
-  { cat: "賀歌唱比賽", who: "堂姊", ev: "堂姊參加歌唱比賽拿下冠軍" },
-  { cat: "賀戲劇比賽", who: "小姑", ev: "小姑帶領的劇團在全國戲劇比賽獲得金牌" },
-  { cat: "賀體育武術比賽", who: "堂弟", ev: "堂弟在全國武術錦標賽奪金" },
-  { cat: "頌揚師長校慶", who: "姑姑", ev: "任教三十年的姑姑獲頒師鐸獎" },
-  { cat: "哀輓男喪", who: "王家", ev: "鄰居王爺爺安詳辭世", sad: true },
-  { cat: "哀輓女喪", who: "李家", ev: "隔壁李奶奶因病辭世", sad: true },
-  { cat: "哀輓師長喪", who: "陳老師的家屬", ev: "爸爸國中時的導師陳老師過世", sad: true },
-  { cat: "哀輓友人喪", who: "周叔叔的家屬", ev: "爸爸多年的知心好友周叔叔過世", sad: true },
-  { cat: "哀輓父母喪", who: "林阿姨", ev: "媽媽的同事林阿姨痛失母親", sad: true }
+// 人物池（情境句會隨機換人、換歲數、換說法）
+const P = {
+  oldM: ["爺爺", "外公", "伯公", "舅公", "叔公"],
+  oldF: ["奶奶", "外婆", "姑婆", "姨婆", "舅婆"],
+  couple: ["外公外婆", "爺爺奶奶", "伯公伯婆", "舅公舅婆"],
+  adultM: ["伯父", "叔叔", "舅舅", "姑丈", "姨丈", "堂哥", "表哥", "大哥"],
+  adultF: ["姑姑", "阿姨", "舅媽", "嬸嬸", "堂姊", "表姊", "大姐", "伯母"],
+  young: ["表弟", "表妹", "堂弟", "堂妹", "弟弟", "妹妹", "哥哥", "姊姊"]
+};
+const ADULT = [...P.adultM, ...P.adultF];
+const AGES = ["六十", "七十", "八十", "九十"];
+
+const SCENE_TPL = [
+  { cat: "祝男壽", pool: P.oldM, evs: ["家人為{p}舉辦{age}大壽的壽筵", "{p}歡度{age}大壽", "全家族聚餐為{p}慶祝{age}歲生日"] },
+  { cat: "祝女壽", pool: P.oldF, evs: ["家人為{p}舉辦{age}大壽的壽宴", "{p}迎來{age}大壽", "全家人回老家為{p}慶祝{age}歲生日"] },
+  { cat: "祝夫妻雙壽", pool: P.couple, evs: ["{p}同慶{age}大壽", "{p}一起歡度{age}歲生日", "子孫們為{p}合辦{age}大壽的壽宴"] },
+  { cat: "賀民意代表", pool: ADULT, evs: ["{p}當選民意代表", "{p}高票當選市議員", "{p}當選立法委員"] },
+  { cat: "賀政績", pool: ADULT, evs: ["擔任鎮長的{p}任內政績卓著", "當市長的{p}推動建設，深受市民肯定", "擔任縣長的{p}獲評全國施政滿意度第一"] },
+  { cat: "賀結婚", pool: [...ADULT, "哥哥", "姊姊"], evs: ["{p}即將與交往多年的另一半攜手步上紅毯", "{p}下個月要舉辦婚禮", "{p}和另一半在海邊舉行婚禮"] },
+  { cat: "賀訂婚", pool: [...ADULT, "哥哥", "姊姊"], evs: ["{p}和另一半舉行訂婚儀式", "{p}剛和女友完成訂婚", "{p}兩家人正式見面，完成訂婚"] },
+  { cat: "賀嫁女", pool: ADULT, evs: ["{p}的女兒即將出嫁", "{p}下個月要嫁女兒", "{p}的大女兒明天出閣"] },
+  { cat: "賀生男", pool: ADULT, evs: ["{p}家添了一個白胖的男寶寶", "{p}剛生了一個兒子", "{p}家迎來第一個兒子"] },
+  { cat: "賀生女", pool: ADULT, evs: ["{p}家添了一個可愛的女寶寶", "{p}剛生了一個女兒", "{p}家迎來第一個女兒"] },
+  { cat: "賀生雙胞胎", pool: ADULT, evs: ["{p}生了一對雙胞胎", "{p}家一次迎來兩個寶寶", "{p}家的雙胞胎寶寶出生了"] },
+  { cat: "賀生孫", pool: [...P.couple, ...P.oldM, ...P.oldF], evs: ["{p}喜得長孫", "{p}升格當祖父母", "{p}終於抱孫了"] },
+  { cat: "賀商店開業", pool: ADULT, evs: ["精研廚藝多年的{p}正籌備開一間小吃店", "{p}開的手搖飲料店開幕", "{p}的文具店開張", "{p}經營的服飾店開幕"] },
+  { cat: "賀醫院診所開業", pool: ADULT, evs: ["當牙醫的{p}自己開了診所", "{p}開設的小兒科診所開幕", "{p}的中醫診所開業", "{p}開的眼科診所開張"] },
+  { cat: "賀書店出版業", pool: ADULT, evs: ["{p}開了一家獨立書店", "{p}創辦的出版社成立", "{p}經營的二手書店開幕"] },
+  { cat: "賀飯店旅館開業", pool: ADULT, evs: ["{p}在花蓮經營的民宿開幕", "{p}投資的觀光飯店開幕", "{p}的海景旅館開張"] },
+  { cat: "賀工廠工藝開業", pool: ADULT, evs: ["{p}的木工工坊開業", "{p}創立的精密機械工廠開工", "{p}的陶藝工作室開張"] },
+  { cat: "賀報社媒體開業", pool: ADULT, evs: ["{p}創辦的地方報社正式創刊", "{p}主編的雜誌社創刊", "{p}成立的新聞網站上線"] },
+  { cat: "賀遷居", pool: ADULT, evs: ["{p}一家搬進新家", "{p}從臺北搬到臺中的新公寓", "{p}全家搬到學區附近的新住處"] },
+  { cat: "賀新居落成", pool: ADULT, evs: ["{p}在老家蓋的透天厝落成", "{p}自建的新房子完工落成", "{p}家族的新宗祠興建落成"] },
+  { cat: "賀畢業", pool: P.young, evs: ["{p}從國中畢業", "{p}大學畢業", "{p}拿到碩士學位，研究所畢業"] },
+  { cat: "賀作文比賽", pool: P.young, evs: ["{p}參加全市作文比賽得到第一名", "{p}的作文在全國比賽中獲得特優", "{p}寫的散文得到學生文學獎首獎"] },
+  { cat: "賀書法比賽", pool: P.young, evs: ["{p}的書法作品獲得全國特優", "{p}在書法比賽奪冠", "{p}的毛筆字在全市比賽得到第一名"] },
+  { cat: "賀演講比賽", pool: P.young, evs: ["{p}在演講比賽中奪冠", "{p}參加全國演說比賽得到第一名", "{p}的即席演講拿下全市冠軍"] },
+  { cat: "賀歌唱比賽", pool: P.young, evs: ["{p}參加歌唱比賽拿下冠軍", "{p}在校園歌唱大賽奪冠", "{p}參加獨唱比賽獲得特優"] },
+  { cat: "賀戲劇比賽", pool: [...P.young, ...ADULT], evs: ["{p}帶領的劇團在全國戲劇比賽獲得金牌", "{p}在話劇比賽中拿下最佳演員", "{p}參演的舞臺劇在比賽中得獎"] },
+  { cat: "賀體育武術比賽", pool: P.young, evs: ["{p}在全國武術錦標賽奪金", "{p}參加射箭比賽拿下冠軍", "{p}在全國運動會跆拳道項目奪金", "{p}參加田徑賽得到第一名"] },
+  { cat: "頌揚師長校慶", pool: ADULT, evs: ["任教三十年的{p}獲頒師鐸獎", "當老師的{p}榮獲優良教師獎", "{p}擔任校長的學校慶祝百年校慶"] },
+  { cat: "祝壽通用", pool: ["光明社區", "和平里", "福德社區"], who: "壽星們", notFamily: true, evs: ["{p}長青會為今年滿八十歲的長輩們舉辦聯合祝壽", "{p}為十幾位男女壽星舉辦重陽聯合慶生會"] },
+  // 哀輓（只出現在單一情境題、使用判斷題）
+  { cat: "哀輓通用", pool: ["光明社區", "和平里", "福德社區"], who: "家屬們", sad: true, evs: ["{p}為今年過世的里民們舉辦聯合追思會"] },
+  { cat: "哀輓男喪", pool: ["王爺爺", "林伯伯", "張阿公", "黃伯伯"], who: "{p}的家屬", sad: true, evs: ["鄰居{p}安詳辭世", "住在巷口的{p}因病過世"] },
+  { cat: "哀輓女喪", pool: ["李奶奶", "陳阿嬤", "吳伯母", "蔡奶奶"], who: "{p}的家屬", sad: true, evs: ["隔壁的{p}因病辭世", "住在對面的{p}安詳離世"] },
+  { cat: "哀輓師長喪", pool: ["陳老師", "黃老師", "張校長", "林老師"], who: "{p}的家屬", sad: true, evs: ["爸爸國中時的導師{p}過世", "媽媽高中時的恩師{p}辭世"] },
+  { cat: "哀輓友人喪", pool: ["周叔叔", "吳伯伯", "鄭叔叔"], who: "{p}的家屬", sad: true, evs: ["爸爸多年的知心好友{p}過世", "爸爸從小一起長大的好朋友{p}辭世"] },
+  { cat: "哀輓父母喪", pool: ["林阿姨", "黃叔叔", "許阿姨"], who: "{p}", sad: true, evs: ["媽媽的同事{p}痛失母親", "爸爸的同事{p}的父親過世"] },
+  { cat: "哀輓兄弟喪", pool: ["爺爺", "外公"], who: "{p}", sad: true, evs: ["{p}的哥哥過世", "{p}的弟弟因病辭世"] },
+  { cat: "哀輓政界喪", pool: ["劉縣長", "曾市長"], who: "{p}的家屬", sad: true, evs: ["曾為地方奉獻多年的前任{p}辭世"] },
+  { cat: "哀輓商界喪", pool: ["何董事長", "宋老闆"], who: "{p}的家屬", sad: true, evs: ["白手起家創立連鎖超市的{p}辭世"] },
+  { cat: "哀輓軍警烈士喪", pool: ["李姓員警", "陳姓消防員"], who: "{p}的家屬", sad: true, evs: ["執勤時因公殉職的{p}舉行告別式"] }
 ];
 
-const SCHOOLS = ["春雨國中", "明德國中", "青山國中", "竹林國中", "海天國中"];
-const SCHOOL_ROWS = [
-  { unit: "教務處", cat: "頌揚師長校慶", text: "頒發「{w}」的獎盃給榮獲優良教師獎的林老師" },
-  { unit: "總務處", cat: "頌揚師長校慶", text: "活動前夕，以寫著「{w}」的慶賀花籃布置會場" },
-  { unit: "學務處", cat: "賀體育武術比賽", text: "在運動會開始之際，拉開寫著「{w}」的紅布條" },
-  { unit: "教務處", cat: "賀作文比賽", text: "頒發寫著「{w}」的獎狀給校慶徵文比賽首獎同學" },
-  { unit: "圖書館", cat: "賀書法比賽", text: "展出書法比賽特優作品，並題上「{w}」的評語" },
-  { unit: "學務處", cat: "賀演講比賽", text: "在演講比賽冠軍的獎牌上刻「{w}」" },
-  { unit: "輔導室", cat: "賀畢業", text: "在畢業紀念冊扉頁印上「{w}」，勉勵畢業校友" },
-  { unit: "學務處", cat: "賀歌唱比賽", text: "合唱團比賽奪冠，在校門口掛出「{w}」的賀詞" },
-  { unit: "學務處", cat: "賀戲劇比賽", text: "戲劇社公演得獎，公布欄貼出「{w}」的海報" },
-  { unit: "人事室", cat: "哀輓師長喪", text: "為日前辭世的老校長致送「{w}」的輓聯" },
-  { unit: "校長室", cat: "頌揚師長校慶", text: "致贈「{w}」匾額給服務滿三十年即將退休的陳老師" },
-  { unit: "家長會", cat: "賀醫院診所開業", text: "致贈「{w}」匾額給在校門口開設診所的校友王醫師" },
-  { unit: "家長會", cat: "賀商店開業", text: "送「{w}」花籃祝賀校友開設的早餐店開張" }
+// 表格題三種場景：學校、公司、社區
+const TABLE_SETS = [
+  {
+    names: ["春雨國中", "明德國中", "青山國中", "竹林國中", "海天國中"], unitWord: "處室",
+    stems: ["{n}為即將到來的五十周年校慶，召開校慶籌備會議。下列會議紀錄中，", "{n}期末校務會議中，各處室報告了近期的工作。下列紀錄中，", "{n}整理本學期各處室的工作紀錄如下。下列紀錄中，"],
+    rows: [
+      { unit: "教務處", cat: "頌揚師長校慶", text: "頒發「{w}」的獎盃給榮獲優良教師獎的林老師" },
+      { unit: "總務處", cat: "頌揚師長校慶", text: "活動前夕，以寫著「{w}」的慶賀花籃布置會場" },
+      { unit: "學務處", cat: "賀體育武術比賽", text: "在運動會開始之際，拉開寫著「{w}」的紅布條" },
+      { unit: "教務處", cat: "賀作文比賽", text: "頒發寫著「{w}」的獎狀給校慶徵文比賽首獎同學" },
+      { unit: "圖書館", cat: "賀書法比賽", text: "展出書法比賽特優作品，並題上「{w}」的評語" },
+      { unit: "學務處", cat: "賀演講比賽", text: "在演講比賽冠軍的獎牌上刻「{w}」" },
+      { unit: "輔導室", cat: "賀畢業", text: "在畢業紀念冊扉頁印上「{w}」，勉勵畢業校友" },
+      { unit: "學務處", cat: "賀歌唱比賽", text: "合唱團比賽奪冠，在校門口掛出「{w}」的賀詞" },
+      { unit: "學務處", cat: "賀戲劇比賽", text: "戲劇社公演得獎，公布欄貼出「{w}」的海報" },
+      { unit: "人事室", cat: "哀輓師長喪", text: "為日前辭世的老校長致送「{w}」的輓聯" },
+      { unit: "校長室", cat: "頌揚師長校慶", text: "致贈「{w}」匾額給服務滿三十年即將退休的陳老師" },
+      { unit: "家長會", cat: "賀醫院診所開業", text: "致贈「{w}」匾額給在校門口開設診所的校友王醫師" },
+      { unit: "家長會", cat: "賀商店開業", text: "送「{w}」花籃祝賀校友開設的早餐店開張" },
+      { unit: "總務處", cat: "賀新居落成", text: "新建的活動中心落成，在大門掛上「{w}」的匾額" },
+      { unit: "人事室", cat: "賀結婚", text: "為即將步入禮堂的英文老師準備「{w}」的賀卡" },
+      { unit: "輔導室", cat: "賀生男", text: "致贈「{w}」賀卡給剛生下兒子的輔導老師" },
+      { unit: "校長室", cat: "賀民意代表", text: "送「{w}」花籃祝賀當選市議員的傑出校友" },
+      { unit: "家長會", cat: "祝男壽", text: "為八十歲的家長會榮譽會長祝壽，送上「{w}」的壽幛" },
+      { unit: "圖書館", cat: "賀書店出版業", text: "祝賀校友創辦的出版社成立，致贈「{w}」的匾額" }
+    ]
+  },
+  {
+    names: ["大成科技", "永信企業", "光華食品", "長青建設"], unitWord: "部門",
+    stems: ["{n}公司為慶祝創立三十週年，各部門分頭準備活動。下列工作紀錄中，", "{n}公司月會上，各部門報告最近送出的賀禮與輓聯。下列紀錄中，"],
+    rows: [
+      { unit: "總經理室", cat: "賀商店開業", text: "致贈「{w}」花籃祝賀合作廠商的新門市開幕" },
+      { unit: "業務部", cat: "賀飯店旅館開業", text: "送「{w}」匾額祝賀長期合作的飯店新館開幕" },
+      { unit: "人資部", cat: "賀結婚", text: "為下週結婚的同事準備寫著「{w}」的賀卡" },
+      { unit: "福委會", cat: "賀生女", text: "送賀禮給剛生女兒的同事，卡片寫上「{w}」" },
+      { unit: "公關部", cat: "祝男壽", text: "以「{w}」賀幛祝賀董事長八十大壽" },
+      { unit: "研發部", cat: "賀工廠工藝開業", text: "新廠房開工啟用，在門口掛上「{w}」的匾額" },
+      { unit: "財務部", cat: "哀輓男喪", text: "以「{w}」輓聯悼念退休的老會計張先生" },
+      { unit: "工會", cat: "賀民意代表", text: "送「{w}」花籃祝賀當選議員的前任理事長" },
+      { unit: "總務部", cat: "賀遷居", text: "同事搬了新家，送上寫著「{w}」的盆栽" },
+      { unit: "公關部", cat: "賀報社媒體開業", text: "致贈「{w}」花籃祝賀合作的雜誌社創刊" },
+      { unit: "人資部", cat: "賀畢業", text: "在實習生結業典禮上致贈「{w}」紀念牌" },
+      { unit: "總經理室", cat: "賀醫院診所開業", text: "祝賀公司特約診所開幕，致贈「{w}」匾額" },
+      { unit: "福委會", cat: "祝女壽", text: "為退休員工林阿姨的九十大壽送上「{w}」壽幛" },
+      { unit: "業務部", cat: "哀輓商界喪", text: "以「{w}」輓聯悼念合作多年的企業家何董事長" }
+    ]
+  },
+  {
+    names: ["光明", "和平", "福德", "仁愛"], unitWord: "單位",
+    stems: ["{n}社區發展協會召開年終會員大會，整理今年的活動紀錄如下。下列紀錄中，", "{n}里辦公處整理今年各團體的活動紀錄。下列紀錄中，"],
+    rows: [
+      { unit: "長青會", cat: "祝女壽", text: "為社區最年長的林阿嬤祝賀百歲大壽，送上「{w}」的壽幛" },
+      { unit: "長青會", cat: "祝男壽", text: "為八十歲的王阿公慶生，蛋糕上寫著「{w}」" },
+      { unit: "里辦公處", cat: "賀新居落成", text: "里民活動中心新建落成，掛上「{w}」的匾額" },
+      { unit: "發展協會", cat: "賀遷居", text: "歡迎新搬來的鄰居，送上寫著「{w}」的賀卡" },
+      { unit: "守望相助隊", cat: "哀輓軍警烈士喪", text: "為因公殉職的巡邏員警致送「{w}」的輓聯" },
+      { unit: "志工隊", cat: "賀商店開業", text: "社區新開的雜貨店開幕，送上「{w}」花籃" },
+      { unit: "媽媽教室", cat: "賀嫁女", text: "志工陳媽媽的女兒出嫁，送上「{w}」的賀禮" },
+      { unit: "廟方管委會", cat: "賀體育武術比賽", text: "社區宋江陣在全國比賽奪冠，掛出「{w}」的紅布條" },
+      { unit: "里辦公處", cat: "賀政績", text: "為卸任的老里長致贈「{w}」紀念牌，感謝他任內的建設" },
+      { unit: "發展協會", cat: "賀歌唱比賽", text: "社區合唱團比賽奪冠，送上「{w}」的賀詞" },
+      { unit: "志工隊", cat: "哀輓女喪", text: "長年擔任志工的陳媽媽辭世，以「{w}」輓聯致哀" },
+      { unit: "長青會", cat: "祝夫妻雙壽", text: "為一起歡度九十大壽的李伯伯夫婦送上「{w}」壽幛" },
+      { unit: "媽媽教室", cat: "賀生雙胞胎", text: "會員張太太生了一對雙胞胎，送上寫著「{w}」的賀卡" },
+      { unit: "廟方管委會", cat: "賀書法比賽", text: "春聯書法比賽頒獎，在冠軍作品旁題上「{w}」" }
+    ]
+  }
 ];
 
-const NAMES = ["小安", "子晴", "宇翔", "品妍", "承恩", "語彤", "冠宇", "思妤"];
+const NAMES = ["小安", "子晴", "宇翔", "品妍", "承恩", "語彤", "冠宇", "思妤", "柏翰", "雨柔"];
+const SPEAKERS = ["爸爸", "媽媽", "大伯", "小姑", "二舅", "三姨", "堂哥", "表姊", "姑丈", "嬸嬸"];
+const GIFTS = ["花籃", "匾額", "賀卡", "賀幛", "紅布條"];
 const LETTERS = ["A", "B", "C", "D"];
 const pickOne = arr => arr[Math.floor(Math.random() * arr.length)];
 const catTici = cat => ALL_TICI.filter(t => t.cat === cat);
 
+// 「沒練過的優先」：歷史次數＋這一輪已排進去的次數，越少越先出
+let roundCat = {};
+let roundWord = {};
+let roundEv = new Set();
+const seenCat = c => (appState.seenCats[c] || 0) + (roundCat[c] || 0) * 3;
+const seenWord = w => (appState.seenWords[w] || 0) + (roundWord[w] || 0) * 3;
+function leastSeen(list, scoreFn) {
+  return list.map(x => [x, scoreFn(x) + Math.random() * 1.5]).sort((a, b) => a[1] - b[1]).map(a => a[0]);
+}
+
+function genScene(tpl, avoidPerson) {
+  for (let k = 0; k < 30; k++) {
+    const p = pickOne(tpl.pool);
+    if (avoidPerson && avoidPerson.has(p)) continue;
+    const ev = pickOne(tpl.evs).replace('{p}', p).replace('{age}', pickOne(AGES));
+    if (roundEv.has(ev) && k < 25) continue;
+    roundEv.add(ev);
+    return { cat: tpl.cat, person: p, who: tpl.who ? tpl.who.replace('{p}', p) : p, ev, sad: !!tpl.sad };
+  }
+  return null;
+}
+
+// 挑 n 個不同場合的情境，人物不重複
+function pickScenes(n, allowSad, familyOnly) {
+  const tpls = leastSeen(SCENE_TPL.filter(t => (allowSad || !t.sad) && !(familyOnly && t.notFamily)), t => seenCat(t.cat));
+  const persons = new Set();
+  const out = [];
+  for (const t of tpls) {
+    const s = genScene(t, persons);
+    if (!s) continue;
+    persons.add(s.person);
+    out.push(s);
+    if (out.length === n) break;
+  }
+  return out;
+}
+
 function rightTici(cat, used) {
-  return shuffle(catTici(cat)).find(t => !used.has(t.word));
+  return leastSeen(catTici(cat).filter(t => !used.has(t.word)), t => seenWord(t.word))[0];
 }
 
 function wrongTici(cat, used) {
-  const traps = shuffle((TRAP[cat] || []).filter(c => !fits(cat, c))).flatMap(c => shuffle(catTici(c)));
-  const any = shuffle(ALL_TICI.filter(t => !fits(cat, t.cat)));
+  const traps = leastSeen((TRAP[cat] || []).filter(c => !fits(cat, c)).flatMap(c => catTici(c)), t => seenWord(t.word));
+  const any = leastSeen(ALL_TICI.filter(t => !fits(cat, t.cat)), t => seenWord(t.word));
   const pool = (traps.length && Math.random() < 0.75) ? [...traps, ...any] : any;
   return pool.find(t => !used.has(t.word));
 }
@@ -2387,7 +2582,7 @@ function wrongTici(cat, used) {
 function pickDistinct(list, n, keyFns) {
   const out = [];
   const seen = keyFns.map(() => new Set());
-  for (const x of shuffle(list)) {
+  for (const x of list) {
     if (keyFns.some((f, i) => seen[i].has(f(x)))) continue;
     out.push(x);
     keyFns.forEach((f, i) => seen[i].add(f(x)));
@@ -2404,41 +2599,47 @@ function fillOptions(items, askCorrect) {
     const wantOk = askCorrect ? i === answer : i !== answer;
     const t = wantOk ? rightTici(it.cat, used) : wrongTici(it.cat, used);
     used.add(t.word);
+    roundCat[it.cat] = (roundCat[it.cat] || 0) + 1;
+    roundWord[t.word] = (roundWord[t.word] || 0) + 1;
     return { ...it, occ: it.cat, tici: t, ok: wantOk };
   });
   return { opts, answer };
 }
 
+const askText = (askCorrect, correctWord, wrongWord) =>
+  `<span class="ask">${askCorrect ? correctWord : wrongWord}</span>`;
+
 function buildFamilyQ() {
   const name = pickOne(NAMES);
-  const scenes = pickDistinct(SCENES.filter(s => !s.sad), 4, [s => s.cat, s => s.who]);
+  const scenes = pickScenes(4, false, true);
   const askCorrect = Math.random() < 0.5;
   const { opts, answer } = fillOptions(scenes, askCorrect);
   opts.forEach(o => { o.label = `送${o.who}`; });
   return {
     kind: 'basket', kindLabel: '家族花籃題', answer, opts,
-    stem: `<u>${name}</u>的家族近日喜事連連：${scenes.map(s => `<u>${s.ev}</u>`).join('，')}。${name}準備了慶賀花籃來表達祝賀之意，下列題辭內容，<span class="ask">${askCorrect ? '只有哪一個是正確的' : '哪一個有誤'}</span>？`
+    stem: `<u>${name}</u>的家族近日喜事連連：${scenes.map(s => `<u>${s.ev}</u>`).join('，')}。${name}準備了慶賀花籃來表達祝賀之意，下列題辭內容，${askText(askCorrect, '只有哪一個是正確的', '哪一個有誤')}？`
   };
 }
 
-function buildSchoolQ() {
-  const school = pickOne(SCHOOLS);
-  const rows = pickDistinct(SCHOOL_ROWS, 4, [r => r.unit]);
+function buildTableQ() {
+  const set = pickOne(TABLE_SETS);
+  const rows = pickDistinct(leastSeen(set.rows, r => seenCat(r.cat)), 4, [r => r.unit, r => r.cat]);
   const askCorrect = Math.random() < 0.35; // 段考多半考「有誤」
   const { opts, answer } = fillOptions(rows, askCorrect);
   opts.forEach(o => {
     o.label = o.unit;
     o.html = esc(o.text).replace('{w}', `<b>${o.tici.word}</b>`);
   });
+  const lead = pickOne(set.stems).replace('{n}', `<u>${pickOne(set.names)}</u>`);
   return {
-    kind: 'table', kindLabel: '會議紀錄表格題', answer, opts,
-    stem: `<u>${school}</u>為即將到來的五十周年校慶，召開校慶籌備會議。下列會議紀錄中，${askCorrect ? '只有' : ''}哪一個處室工作內容中的題辭<span class="ask">${askCorrect ? '是正確的' : '有誤'}</span>？`
+    kind: 'table', kindLabel: '紀錄表格題', answer, opts, unitHead: set.unitWord === '部門' ? '部門' : '單位',
+    stem: `${lead}${askCorrect ? '只有' : ''}哪一個${set.unitWord}的題辭${askText(askCorrect, '是正確的', '有誤')}？`
   };
 }
 
 function buildSingleQ() {
   const name = pickOne(NAMES);
-  const s = pickOne(SCENES);
+  const s = pickScenes(1, true)[0];
   const used = new Set();
   const right = rightTici(s.cat, used);
   used.add(right.word);
@@ -2447,12 +2648,52 @@ function buildSingleQ() {
     used.add(t.word);
     return t;
   });
+  roundCat[s.cat] = (roundCat[s.cat] || 0) + 1;
+  [right, ...wrongs].forEach(t => { roundWord[t.word] = (roundWord[t.word] || 0) + 1; });
   const all = shuffle([right, ...wrongs]);
   const opts = all.map(t => ({ tici: t, ok: t === right, occ: s.cat, label: '' }));
   const stem = s.sad
-    ? `<u>${s.ev}</u>，${name}的爸爸要致送輓聯給${s.who}表達哀悼，下列題辭哪一個<span class="ask">最恰當</span>？`
-    : `<u>${s.ev}</u>，${name}想送${s.who}一句題辭表達祝賀，下列哪一個<span class="ask">最恰當</span>？`;
+    ? `<u>${s.ev}</u>，${name}的爸爸要致送輓聯給${s.who}表達哀悼，下列題辭哪一個${askText(true, '最恰當', '')}？`
+    : `<u>${s.ev}</u>，${name}想送${s.who}一句題辭表達祝賀，下列哪一個${askText(true, '最恰當', '')}？`;
   return { kind: 'list', kindLabel: s.sad ? '情境選題辭（哀輓）' : '情境選題辭', answer: all.indexOf(right), opts, stem };
+}
+
+// 題辭使用判斷：四個獨立的句子
+function buildSentenceQ() {
+  const scenes = pickScenes(4, true);
+  const askCorrect = Math.random() < 0.5;
+  const { opts, answer } = fillOptions(scenes, askCorrect);
+  const names = shuffle(NAMES);
+  opts.forEach((o, i) => {
+    o.label = '';
+    o.html = o.sad
+      ? `${o.ev}，${names[i]}的家人致送「<b>${o.tici.word}</b>」的輓聯。`
+      : `${o.ev}，${names[i]}送上寫著「<b>${o.tici.word}</b>」的${pickOne(GIFTS)}。`;
+  });
+  return {
+    kind: 'sent', kindLabel: '題辭使用判斷', answer, opts,
+    stem: `下列各句中題辭的使用，${askCorrect ? '只有哪一個' : '哪一個'}${askText(askCorrect, '正確', '有誤')}？`
+  };
+}
+
+// LINE 家族群組：每個人提議送什麼
+function buildChatQ() {
+  const name = pickOne(NAMES);
+  const scenes = pickScenes(4, false, true);
+  const askCorrect = Math.random() < 0.5;
+  const { opts, answer } = fillOptions(scenes, askCorrect);
+  const persons = new Set(scenes.map(s => s.person));
+  // 發言人不能和被討論的人同稱謂（避免「大伯」在講「伯父」的事）
+  const speakers = shuffle(SPEAKERS.filter(sp => ![...persons].some(p => p.includes(sp.slice(-1)))));
+  const tails = ['好不好？', '，大家覺得呢？', '吧！', '，我來訂！'];
+  opts.forEach((o, i) => {
+    o.label = speakers[i];
+    o.html = `${o.ev}，我們送「<b>${o.tici.word}</b>」${pickOne(tails)}`;
+  });
+  return {
+    kind: 'chat', kindLabel: 'LINE 群組題', answer, opts, chatTitle: `${name}的家族群組`,
+    stem: `${name}的家族 LINE 群組裡，長輩們正在討論要送什麼題辭。下列哪一位的提議${askText(askCorrect, '是正確的', '有誤')}？`
+  };
 }
 
 // 花籃插圖（手刻 SVG：兩根木架＋葉子＋花）
@@ -2473,7 +2714,11 @@ const FLOWER_SVG = (() => {
 
 function startExam() {
   currentQuizMode = 'exam';
-  const gens = [buildFamilyQ, buildFamilyQ, buildFamilyQ, buildFamilyQ, buildSchoolQ, buildSchoolQ, buildSchoolQ, buildSingleQ, buildSingleQ, buildSingleQ];
+  // 每輪 10 題：花籃 3、表格 3、單一情境 2、使用判斷 1、LINE 群組 1（順序打亂）
+  const gens = [buildFamilyQ, buildFamilyQ, buildFamilyQ, buildTableQ, buildTableQ, buildTableQ, buildSingleQ, buildSingleQ, buildSentenceQ, buildChatQ];
+  roundCat = {};
+  roundWord = {};
+  roundEv = new Set();
   quizQueue = shuffle(gens).map(g => g());
   quizIndex = 0;
   currentCombo = 0;
@@ -2500,11 +2745,26 @@ function renderExam() {
       </button>`).join('')}</div>`;
   } else if (q.kind === 'table') {
     box.innerHTML = `<table class="exam-table kai">
-      <thead><tr><th></th><th>單位</th><th>工作內容</th></tr></thead>
+      <thead><tr><th></th><th>${q.unitHead}</th><th>工作內容</th></tr></thead>
       <tbody>${q.opts.map((o, i) => `
         <tr class="opt-row" data-i="${i}" onclick="answerExam(${i})">
           <td class="k">(${LETTERS[i]})</td><td class="unit">${o.label}</td><td>${o.html}</td>
         </tr>`).join('')}</tbody></table>`;
+  } else if (q.kind === 'sent') {
+    box.innerHTML = `<div class="sent-list">${q.opts.map((o, i) => `
+      <button class="sent-opt kai" data-i="${i}" onclick="answerExam(${i})"><b class="k">(${LETTERS[i]})</b><span>${o.html}</span></button>`).join('')}</div>`;
+  } else if (q.kind === 'chat') {
+    box.innerHTML = `<div class="chat-room">
+      <div class="chat-head">💬 ${q.chatTitle}（${q.opts.length + 1}）</div>
+      ${q.opts.map((o, i) => `
+        <button class="chat-row" data-i="${i}" onclick="answerExam(${i})">
+          <span class="chat-avatar">${o.label.slice(-1)}</span>
+          <span class="chat-body">
+            <span class="chat-name"><b>(${LETTERS[i]})</b> ${o.label}</span>
+            <span class="chat-bubble">${o.html}</span>
+          </span>
+        </button>`).join('')}
+    </div>`;
   } else {
     box.innerHTML = `<div class="list-grid">${q.opts.map((o, i) => `
       <button class="list-opt kai" data-i="${i}" onclick="answerExam(${i})"><b>(${LETTERS[i]})</b> ${o.tici.word}</button>`).join('')}</div>`;
@@ -2538,6 +2798,12 @@ function answerExam(i) {
     else if (k === i) el.classList.add('wrong');
   });
 
+  // 記錄練過的題辭與場合（下次優先出沒練過的）
+  q.opts.forEach(o => {
+    appState.seenWords[o.tici.word] = (appState.seenWords[o.tici.word] || 0) + 1;
+    appState.seenCats[o.occ] = (appState.seenCats[o.occ] || 0) + 1;
+  });
+
   const explain = document.getElementById('exam-explain');
   explain.innerHTML = '<div class="ex-title">📖 逐項解析</div>' + q.opts.map((o, k) => explainLine(q, o, k)).join('');
   explain.classList.add('show');
@@ -2557,6 +2823,7 @@ function answerExam(i) {
   } else {
     currentCombo = 0;
     sfxWrong();
+    saveState();
     // 選錯的那個、和正解那個都收進錯題本
     [q.opts[i], q.opts[q.answer]].forEach(o => {
       const t = o.tici;
