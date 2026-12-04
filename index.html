@@ -985,6 +985,199 @@
     .mistake-card .icon-btn { align-self: flex-end; }
   }
 
+  /* ================= 會考情境題 ================= */
+  .mode-card.featured {
+    grid-column: 1 / -1;
+    border: 2px solid var(--primary);
+    background: linear-gradient(135deg, #FFFFFF 55%, var(--primary-light));
+  }
+
+  .kai {
+    font-family: "BiauKai", "DFKai-SB", "標楷體", "Kaiti TC", "STKaiti", "KaiTi", serif;
+  }
+
+  .exam-paper {
+    background: #fff;
+    border: 1.5px solid var(--border-line);
+    border-radius: var(--radius-lg);
+    padding: 18px 20px 20px;
+    box-shadow: var(--shadow-md);
+    margin-bottom: 16px;
+  }
+
+  .exam-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+
+  .exam-kind {
+    font-size: 13px;
+    font-weight: 800;
+    color: var(--primary);
+    white-space: nowrap;
+  }
+
+  .exam-stem {
+    font-size: 20px;
+    line-height: 2;
+    margin: 0;
+    letter-spacing: 0.5px;
+  }
+
+  .exam-stem u {
+    text-decoration-color: var(--danger);
+    text-decoration-thickness: 1.5px;
+    text-underline-offset: 6px;
+  }
+
+  .exam-stem .ask {
+    font-weight: 700;
+    text-decoration: underline double;
+    text-underline-offset: 6px;
+  }
+
+  .basket-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+  }
+
+  .basket-opt {
+    background: #fff;
+    border: 2px solid var(--border-line);
+    border-radius: var(--radius-md);
+    padding: 10px 6px 4px;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    box-shadow: var(--shadow-sm);
+    color: var(--text-main);
+    min-width: 0;
+  }
+
+  .basket-label {
+    font-size: 16px;
+    font-weight: 800;
+    margin-bottom: 8px;
+    white-space: nowrap;
+  }
+
+  .basket-label b, .list-opt b, .exam-table td.k { color: var(--secondary); }
+
+  .sign {
+    background: #fff;
+    border: 2px solid #4A4540;
+    padding: 8px 10px;
+    font-size: 21px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    white-space: nowrap;
+    position: relative;
+    z-index: 1;
+    color: var(--text-main);
+  }
+
+  .flowers {
+    width: 100%;
+    max-width: 150px;
+    display: block;
+    margin-top: -2px;
+  }
+
+  .exam-table {
+    width: 100%;
+    border-collapse: collapse;
+    background: #fff;
+    font-size: 18px;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .exam-table th, .exam-table td {
+    border: 1.5px solid #4A4540;
+    padding: 10px 10px;
+    vertical-align: middle;
+  }
+
+  .exam-table th {
+    background: var(--bg-subtle);
+    font-weight: 800;
+    letter-spacing: 4px;
+  }
+
+  .exam-table tr.opt-row { cursor: pointer; }
+  .exam-table td.k, .exam-table td.unit { text-align: center; white-space: nowrap; font-weight: 700; }
+  .exam-table td b { font-weight: 800; }
+
+  .list-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+  }
+
+  .list-opt {
+    background: #fff;
+    border: 2px solid var(--border-line);
+    border-radius: var(--radius-md);
+    padding: 14px 10px;
+    min-height: 60px;
+    font-size: 21px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    color: var(--text-main);
+    cursor: pointer;
+    box-shadow: var(--shadow-sm);
+    white-space: nowrap;
+  }
+
+  .basket-opt.done, .list-opt.done, .exam-table tr.done { cursor: default; }
+  .basket-opt.correct, .list-opt.correct { border-color: var(--success); background: var(--success-light); }
+  .basket-opt.wrong, .list-opt.wrong { border-color: var(--danger); background: var(--danger-light); animation: shake 0.3s ease; }
+  .exam-table tr.correct td { background: var(--success-light); }
+  .exam-table tr.wrong td { background: var(--danger-light); }
+
+  @media (hover: hover) {
+    .basket-opt:not(.done):hover, .list-opt:not(.done):hover { border-color: var(--secondary); background: var(--secondary-light); }
+    .exam-table tr.opt-row:not(.done):hover td { background: var(--secondary-light); }
+  }
+
+  .explain-box {
+    margin-top: 14px;
+    background: #FFFBEB;
+    border: 1.5px solid #FDE68A;
+    border-radius: 12px;
+    padding: 12px 14px;
+    font-size: 15px;
+    color: #5B3A0E;
+    display: none;
+  }
+
+  .explain-box.show { display: block; animation: fadeIn 0.2s ease; }
+  .explain-box .ex-title { font-weight: 800; margin-bottom: 4px; }
+  .explain-box .ex-row { padding: 6px 0; border-top: 1px dashed #F3D98A; }
+  .explain-box .ex-ok { color: var(--success); font-weight: 900; }
+  .explain-box .ex-ng { color: var(--danger); font-weight: 900; }
+
+  @media (max-width: 640px) {
+    .basket-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+
+  @media (max-width: 480px) {
+    .exam-paper { padding: 14px 14px 16px; }
+    .exam-stem { font-size: 18px; line-height: 1.95; }
+    .basket-grid, .list-grid { gap: 10px; }
+    .basket-label { font-size: 15px; }
+    .sign { font-size: 19px; padding: 6px 8px; letter-spacing: 1px; }
+    .exam-table { font-size: 16px; }
+    .exam-table th, .exam-table td { padding: 8px 6px; }
+    .exam-table th { letter-spacing: 1px; }
+    .list-opt { font-size: 19px; padding: 12px 6px; }
+    .explain-box { font-size: 14px; }
+  }
+
   /* 小螢幕手機（iPhone SE 一代等 320px） */
   @media (max-width: 360px) {
     .options-grid { grid-template-columns: 1fr; }
@@ -992,6 +1185,11 @@
     .captain-word { font-size: 15px; }
     .slot-pill { font-size: 11px; }
     .member-card { font-size: 15px; }
+    .exam-stem { font-size: 17px; }
+    .sign { font-size: 17px; padding: 5px 6px; }
+    .basket-label { font-size: 14px; }
+    .exam-table { font-size: 15px; }
+    .list-grid { grid-template-columns: 1fr; }
   }
 </style>
 </head>
@@ -1014,7 +1212,7 @@
   <section id="view-home" class="view active">
     <div class="hero-card">
       <h1 class="hero-title">把死背變直覺，輕鬆攻克段考與會考！</h1>
-      <p class="hero-desc">收錄 <strong>226 個核心題辭</strong> 與 <strong>62 組義近成語家族</strong>。用關鍵字口訣、家族配對和陷阱題特訓，看過兩輪就有反射記憶！</p>
+      <p class="hero-desc">收錄 <strong>226 個核心題辭</strong> 與 <strong>62 組義近成語家族</strong>。先用口訣和配對把題辭記熟，再用<strong>仿段考／會考的情境題</strong>實戰，看過兩輪就有反射記憶！</p>
       <div class="dashboard-strip">
         <div class="dash-box">
           <div class="num" id="dash-score">0</div>
@@ -1032,9 +1230,21 @@
     </div>
 
     <div class="mode-grid">
+      <div class="mode-card featured" onclick="startExam()">
+        <div>
+          <span class="mode-tag tag-red">⭐ 模式一 • 仿段考／會考題型</span>
+          <h2>會考情境題實戰</h2>
+          <p>跟考卷一樣的出題方式：家族喜事送花籃、校慶會議紀錄表格、生活情境選題辭。每題答完都有逐項解析！</p>
+        </div>
+        <div class="mode-footer">
+          <span>每輪 10 題・每次重新出題</span>
+          <span>開始作答 →</span>
+        </div>
+      </div>
+
       <div class="mode-card" onclick="showTiciTopics()">
         <div>
-          <span class="mode-tag tag-orange">模式一 • 226 題全收錄</span>
+          <span class="mode-tag tag-orange">模式二 • 226 題全收錄</span>
           <h2>題辭極速分類王</h2>
           <p>「全範圍大亂鬥」或「五大主題關卡」任選，每題附白話關鍵字口訣，連續答對累積 Combo！</p>
         </div>
@@ -1046,7 +1256,7 @@
 
       <div class="mode-card" onclick="startIdiomMatch()">
         <div>
-          <span class="mode-tag tag-blue">模式二 • 62 組義近成語</span>
+          <span class="mode-tag tag-blue">模式三 • 62 組義近成語</span>
           <h2>成語家族特務配對</h2>
           <p>每回合 4 位「特務隊長」配 8 位打亂的「同義隊員」，把家族湊齊就解鎖核心釋義！</p>
         </div>
@@ -1058,7 +1268,7 @@
 
       <div class="mode-card" onclick="startBossMode()">
         <div>
-          <span class="mode-tag tag-red">模式三 • 10 題限時反應</span>
+          <span class="mode-tag tag-red">模式四 • 10 題限時反應</span>
           <h2>易混淆陷阱大魔王</h2>
           <p>專攻男壽 vs 男喪、醫院「杏林」vs 學校「杏壇」、作文 vs 書法這些大考最愛考的陷阱！</p>
         </div>
@@ -1070,7 +1280,7 @@
 
       <div class="mode-card" onclick="openNotebook('mistakes')">
         <div>
-          <span class="mode-tag tag-green">模式四 • 弱點補強 ＆ 圖鑑</span>
+          <span class="mode-tag tag-green">模式五 • 弱點補強 ＆ 圖鑑</span>
           <h2>錯題急救包 ＆ 隨身圖鑑</h2>
           <p>答錯的題目自動收集、一鍵特訓；圖鑑可用關鍵字秒查（試試輸入「椿、萱、杏、龍」）。</p>
         </div>
@@ -1119,6 +1329,34 @@
         <div id="fb-sub">繼續保持連擊！</div>
       </div>
       <button class="btn btn-primary" id="btn-next" onclick="nextQuestion()">下一題 →</button>
+    </div>
+  </section>
+
+  <!-- 視圖 5：會考情境題 -->
+  <section id="view-exam" class="view">
+    <div class="quiz-topbar">
+      <button class="icon-btn" onclick="goHome()">← 離開</button>
+      <strong class="mode-label">📝 會考情境題</strong>
+      <span class="combo-badge" id="exam-combo">🔥 0 連擊</span>
+    </div>
+
+    <div class="exam-paper">
+      <div class="exam-meta">
+        <span class="q-hint-label" id="exam-progress">第 1 / 10 題</span>
+        <span class="exam-kind" id="exam-kind">家族花籃題</span>
+      </div>
+      <p class="exam-stem kai" id="exam-stem"></p>
+    </div>
+
+    <div id="exam-options"></div>
+    <div class="explain-box" id="exam-explain"></div>
+
+    <div class="feedback-bar" id="exam-feedback">
+      <div>
+        <strong id="exam-fb-title" style="font-size:17px; display:block;"></strong>
+        <div id="exam-fb-sub" style="font-size:13px; color:var(--text-muted);"></div>
+      </div>
+      <button class="btn btn-primary" id="exam-next" onclick="nextExam()">下一題 →</button>
     </div>
   </section>
 
@@ -1766,6 +2004,7 @@ function showResultModal() {
   document.getElementById('modal-retry-btn').onclick = () => {
     closeModal();
     if (currentQuizMode === 'boss') startBossMode();
+    else if (currentQuizMode === 'exam') startExam();
     else if (currentQuizMode === 'mistake') {
       if (appState.mistakes.length > 0) startMistakeTraining();
       else goHome();
@@ -2010,6 +2249,336 @@ function renderDict() {
   list.innerHTML = results.length
     ? results.join('')
     : `<div class="empty-state">找不到包含「${esc(kw)}」的題辭或成語，換個字試試看吧！</div>`;
+}
+
+// ==========================================
+// 8. 會考情境題（仿段考／會考：家族花籃、學校會議紀錄表格、單一情境）
+//    題目每次從題庫重新組合；錯的選項優先挑「最容易搞混」的類別
+// ==========================================
+
+// 題辭類別 t 能不能用在場合 occ（實際送禮會被接受的都算對，避免出現兩個正解）
+const COMPAT_PAIRS = [
+  ["賀訂婚", "賀結婚"], ["賀訂婚", "賀嫁女"], ["賀結婚", "賀嫁女"],
+  ["賀生孫", "賀生男"], ["賀生孫", "賀生女"], ["賀生雙胞胎", "賀生男"], ["賀生雙胞胎", "賀生女"], ["賀生雙胞胎", "賀生孫"],
+  ["祝夫妻雙壽", "祝男壽"], ["祝夫妻雙壽", "祝女壽"],
+  ["賀政績", "賀民意代表"],
+  ["賀商店開業", "賀飯店旅館開業"]
+];
+function fits(occ, t) {
+  if (occ === t) return true;
+  if (t === "祝壽通用" && occ.startsWith("祝")) return true;
+  if (occ.startsWith("哀輓") && t.startsWith("哀輓")) {
+    const mf = ["哀輓男喪", "哀輓女喪"];
+    return !(mf.includes(occ) && mf.includes(t)); // 喪事之間只有男女不能混
+  }
+  if (t === "賀商店開業" && occ.endsWith("開業")) return true; // 駿業宏開這類通用開業詞
+  return COMPAT_PAIRS.some(([a, b]) => (a === occ && b === t) || (a === t && b === occ));
+}
+
+// 每個場合最容易被拿來混淆的類別
+const TRAP = {
+  "祝男壽": ["祝女壽", "哀輓男喪", "哀輓通用"],
+  "祝女壽": ["祝男壽", "哀輓女喪", "哀輓通用"],
+  "祝夫妻雙壽": ["哀輓男喪", "哀輓女喪", "賀結婚"],
+  "賀民意代表": ["頌揚師長校慶", "賀演講比賽"],
+  "賀政績": ["哀輓政界喪", "頌揚師長校慶"],
+  "賀結婚": ["賀生女", "賀生男", "祝夫妻雙壽"],
+  "賀訂婚": ["賀生女", "賀生雙胞胎"],
+  "賀嫁女": ["賀生女", "賀遷居"],
+  "賀生男": ["賀生女"],
+  "賀生女": ["賀生男"],
+  "賀生雙胞胎": ["哀輓兄弟喪"],
+  "賀生孫": ["祝男壽", "賀畢業"],
+  "賀商店開業": ["賀醫院診所開業", "賀書店出版業", "賀政績"],
+  "賀醫院診所開業": ["頌揚師長校慶", "哀輓師長喪"],
+  "賀書店出版業": ["賀作文比賽", "頌揚師長校慶"],
+  "賀飯店旅館開業": ["賀遷居", "賀新居落成"],
+  "賀工廠工藝開業": ["賀書法比賽", "賀體育武術比賽"],
+  "賀報社媒體開業": ["賀演講比賽", "賀民意代表"],
+  "賀遷居": ["賀新居落成", "賀商店開業"],
+  "賀新居落成": ["賀遷居"],
+  "賀畢業": ["頌揚師長校慶", "哀輓師長喪"],
+  "賀作文比賽": ["賀書法比賽", "賀演講比賽"],
+  "賀書法比賽": ["賀作文比賽", "賀歌唱比賽"],
+  "賀演講比賽": ["賀歌唱比賽", "賀作文比賽", "賀民意代表"],
+  "賀歌唱比賽": ["賀演講比賽", "賀戲劇比賽"],
+  "賀戲劇比賽": ["賀歌唱比賽", "賀演講比賽"],
+  "賀體育武術比賽": ["賀戲劇比賽", "賀書法比賽"],
+  "頌揚師長校慶": ["賀醫院診所開業", "哀輓師長喪"],
+  "哀輓男喪": ["哀輓女喪", "祝男壽"],
+  "哀輓女喪": ["哀輓男喪", "祝女壽"],
+  "哀輓師長喪": ["頌揚師長校慶", "賀醫院診所開業"],
+  "哀輓友人喪": ["賀歌唱比賽", "祝男壽"],
+  "哀輓父母喪": ["祝女壽", "賀生女"]
+};
+
+const SCENES = [
+  { cat: "祝男壽", who: "爺爺", ev: "家人為爺爺舉辦八十大壽的壽筵" },
+  { cat: "祝男壽", who: "外公", ev: "外公歡度七十大壽" },
+  { cat: "祝女壽", who: "奶奶", ev: "奶奶迎來八十大壽" },
+  { cat: "祝女壽", who: "外婆", ev: "全家為外婆慶祝七十歲生日" },
+  { cat: "祝夫妻雙壽", who: "外公外婆", ev: "外公外婆同慶八十大壽" },
+  { cat: "賀民意代表", who: "伯父", ev: "伯父當選民意代表" },
+  { cat: "賀政績", who: "伯公", ev: "擔任鎮長的伯公任內政績卓著" },
+  { cat: "賀結婚", who: "大姐", ev: "大姐即將與男友攜手步上紅毯" },
+  { cat: "賀訂婚", who: "表哥", ev: "表哥和女友舉行訂婚儀式" },
+  { cat: "賀嫁女", who: "姑姑", ev: "姑姑的女兒即將出嫁" },
+  { cat: "賀生男", who: "表嫂", ev: "表嫂生下一個白胖的兒子" },
+  { cat: "賀生女", who: "阿姨", ev: "阿姨剛生了一個可愛的女兒" },
+  { cat: "賀生雙胞胎", who: "嬸嬸", ev: "嬸嬸生了一對雙胞胎" },
+  { cat: "賀生孫", who: "爺爺奶奶", ev: "爺爺奶奶喜得長孫" },
+  { cat: "賀商店開業", who: "堂哥", ev: "精研廚藝多年的堂哥正籌備開一間小吃店" },
+  { cat: "賀醫院診所開業", who: "表姊", ev: "當牙醫的表姊自己開了診所" },
+  { cat: "賀書店出版業", who: "舅舅", ev: "舅舅開了一家獨立書店" },
+  { cat: "賀飯店旅館開業", who: "二叔", ev: "二叔在花蓮經營的民宿開幕" },
+  { cat: "賀工廠工藝開業", who: "姑丈", ev: "姑丈的木工工坊開業" },
+  { cat: "賀報社媒體開業", who: "小舅", ev: "小舅創辦的地方報社正式創刊" },
+  { cat: "賀遷居", who: "叔叔", ev: "叔叔一家搬進新家" },
+  { cat: "賀新居落成", who: "大伯", ev: "大伯在老家蓋的透天厝落成" },
+  { cat: "賀畢業", who: "表弟", ev: "表弟從國中畢業" },
+  { cat: "賀作文比賽", who: "妹妹", ev: "妹妹參加全市作文比賽得到第一名" },
+  { cat: "賀書法比賽", who: "弟弟", ev: "弟弟的書法作品獲得全國特優" },
+  { cat: "賀演講比賽", who: "表妹", ev: "表妹在演講比賽中奪冠" },
+  { cat: "賀歌唱比賽", who: "堂姊", ev: "堂姊參加歌唱比賽拿下冠軍" },
+  { cat: "賀戲劇比賽", who: "小姑", ev: "小姑帶領的劇團在全國戲劇比賽獲得金牌" },
+  { cat: "賀體育武術比賽", who: "堂弟", ev: "堂弟在全國武術錦標賽奪金" },
+  { cat: "頌揚師長校慶", who: "姑姑", ev: "任教三十年的姑姑獲頒師鐸獎" },
+  { cat: "哀輓男喪", who: "王家", ev: "鄰居王爺爺安詳辭世", sad: true },
+  { cat: "哀輓女喪", who: "李家", ev: "隔壁李奶奶因病辭世", sad: true },
+  { cat: "哀輓師長喪", who: "陳老師的家屬", ev: "爸爸國中時的導師陳老師過世", sad: true },
+  { cat: "哀輓友人喪", who: "周叔叔的家屬", ev: "爸爸多年的知心好友周叔叔過世", sad: true },
+  { cat: "哀輓父母喪", who: "林阿姨", ev: "媽媽的同事林阿姨痛失母親", sad: true }
+];
+
+const SCHOOLS = ["春雨國中", "明德國中", "青山國中", "竹林國中", "海天國中"];
+const SCHOOL_ROWS = [
+  { unit: "教務處", cat: "頌揚師長校慶", text: "頒發「{w}」的獎盃給榮獲優良教師獎的林老師" },
+  { unit: "總務處", cat: "頌揚師長校慶", text: "活動前夕，以寫著「{w}」的慶賀花籃布置會場" },
+  { unit: "學務處", cat: "賀體育武術比賽", text: "在運動會開始之際，拉開寫著「{w}」的紅布條" },
+  { unit: "教務處", cat: "賀作文比賽", text: "頒發寫著「{w}」的獎狀給校慶徵文比賽首獎同學" },
+  { unit: "圖書館", cat: "賀書法比賽", text: "展出書法比賽特優作品，並題上「{w}」的評語" },
+  { unit: "學務處", cat: "賀演講比賽", text: "在演講比賽冠軍的獎牌上刻「{w}」" },
+  { unit: "輔導室", cat: "賀畢業", text: "在畢業紀念冊扉頁印上「{w}」，勉勵畢業校友" },
+  { unit: "學務處", cat: "賀歌唱比賽", text: "合唱團比賽奪冠，在校門口掛出「{w}」的賀詞" },
+  { unit: "學務處", cat: "賀戲劇比賽", text: "戲劇社公演得獎，公布欄貼出「{w}」的海報" },
+  { unit: "人事室", cat: "哀輓師長喪", text: "為日前辭世的老校長致送「{w}」的輓聯" },
+  { unit: "校長室", cat: "頌揚師長校慶", text: "致贈「{w}」匾額給服務滿三十年即將退休的陳老師" },
+  { unit: "家長會", cat: "賀醫院診所開業", text: "致贈「{w}」匾額給在校門口開設診所的校友王醫師" },
+  { unit: "家長會", cat: "賀商店開業", text: "送「{w}」花籃祝賀校友開設的早餐店開張" }
+];
+
+const NAMES = ["小安", "子晴", "宇翔", "品妍", "承恩", "語彤", "冠宇", "思妤"];
+const LETTERS = ["A", "B", "C", "D"];
+const pickOne = arr => arr[Math.floor(Math.random() * arr.length)];
+const catTici = cat => ALL_TICI.filter(t => t.cat === cat);
+
+function rightTici(cat, used) {
+  return shuffle(catTici(cat)).find(t => !used.has(t.word));
+}
+
+function wrongTici(cat, used) {
+  const traps = shuffle((TRAP[cat] || []).filter(c => !fits(cat, c))).flatMap(c => shuffle(catTici(c)));
+  const any = shuffle(ALL_TICI.filter(t => !fits(cat, t.cat)));
+  const pool = (traps.length && Math.random() < 0.75) ? [...traps, ...any] : any;
+  return pool.find(t => !used.has(t.word));
+}
+
+// 從 list 挑 n 個，keyFns 每個欄位都不重複
+function pickDistinct(list, n, keyFns) {
+  const out = [];
+  const seen = keyFns.map(() => new Set());
+  for (const x of shuffle(list)) {
+    if (keyFns.some((f, i) => seen[i].has(f(x)))) continue;
+    out.push(x);
+    keyFns.forEach((f, i) => seen[i].add(f(x)));
+    if (out.length === n) break;
+  }
+  return out;
+}
+
+// askCorrect=true：只有 1 個對；false：只有 1 個錯
+function fillOptions(items, askCorrect) {
+  const answer = Math.floor(Math.random() * items.length);
+  const used = new Set();
+  const opts = items.map((it, i) => {
+    const wantOk = askCorrect ? i === answer : i !== answer;
+    const t = wantOk ? rightTici(it.cat, used) : wrongTici(it.cat, used);
+    used.add(t.word);
+    return { ...it, occ: it.cat, tici: t, ok: wantOk };
+  });
+  return { opts, answer };
+}
+
+function buildFamilyQ() {
+  const name = pickOne(NAMES);
+  const scenes = pickDistinct(SCENES.filter(s => !s.sad), 4, [s => s.cat, s => s.who]);
+  const askCorrect = Math.random() < 0.5;
+  const { opts, answer } = fillOptions(scenes, askCorrect);
+  opts.forEach(o => { o.label = `送${o.who}`; });
+  return {
+    kind: 'basket', kindLabel: '家族花籃題', answer, opts,
+    stem: `<u>${name}</u>的家族近日喜事連連：${scenes.map(s => `<u>${s.ev}</u>`).join('，')}。${name}準備了慶賀花籃來表達祝賀之意，下列題辭內容，<span class="ask">${askCorrect ? '只有哪一個是正確的' : '哪一個有誤'}</span>？`
+  };
+}
+
+function buildSchoolQ() {
+  const school = pickOne(SCHOOLS);
+  const rows = pickDistinct(SCHOOL_ROWS, 4, [r => r.unit]);
+  const askCorrect = Math.random() < 0.35; // 段考多半考「有誤」
+  const { opts, answer } = fillOptions(rows, askCorrect);
+  opts.forEach(o => {
+    o.label = o.unit;
+    o.html = esc(o.text).replace('{w}', `<b>${o.tici.word}</b>`);
+  });
+  return {
+    kind: 'table', kindLabel: '會議紀錄表格題', answer, opts,
+    stem: `<u>${school}</u>為即將到來的五十周年校慶，召開校慶籌備會議。下列會議紀錄中，${askCorrect ? '只有' : ''}哪一個處室工作內容中的題辭<span class="ask">${askCorrect ? '是正確的' : '有誤'}</span>？`
+  };
+}
+
+function buildSingleQ() {
+  const name = pickOne(NAMES);
+  const s = pickOne(SCENES);
+  const used = new Set();
+  const right = rightTici(s.cat, used);
+  used.add(right.word);
+  const wrongs = [0, 1, 2].map(() => {
+    const t = wrongTici(s.cat, used);
+    used.add(t.word);
+    return t;
+  });
+  const all = shuffle([right, ...wrongs]);
+  const opts = all.map(t => ({ tici: t, ok: t === right, occ: s.cat, label: '' }));
+  const stem = s.sad
+    ? `<u>${s.ev}</u>，${name}的爸爸要致送輓聯給${s.who}表達哀悼，下列題辭哪一個<span class="ask">最恰當</span>？`
+    : `<u>${s.ev}</u>，${name}想送${s.who}一句題辭表達祝賀，下列哪一個<span class="ask">最恰當</span>？`;
+  return { kind: 'list', kindLabel: s.sad ? '情境選題辭（哀輓）' : '情境選題辭', answer: all.indexOf(right), opts, stem };
+}
+
+// 花籃插圖（手刻 SVG：兩根木架＋葉子＋花）
+const FLOWER_SVG = (() => {
+  const fl = [[34, 50, '#F28B82'], [58, 42, '#F7C873'], [82, 48, '#F6A6C1'], [106, 41, '#F28B82'], [128, 50, '#F7C873'], [48, 64, '#F6A6C1'], [80, 66, '#F28B82'], [112, 64, '#F6A6C1']];
+  const flower = (x, y, c) => [0, 72, 144, 216, 288].map(a => {
+    const r = a * Math.PI / 180;
+    return `<circle cx="${(x + 7 * Math.cos(r)).toFixed(1)}" cy="${(y + 7 * Math.sin(r)).toFixed(1)}" r="6" fill="${c}"/>`;
+  }).join('') + `<circle cx="${x}" cy="${y}" r="4" fill="#FFF3C4"/>`;
+  return `<svg class="flowers" viewBox="0 0 160 84" aria-hidden="true">
+    <rect x="58" y="0" width="5" height="46" fill="#9C7A55"/><rect x="97" y="0" width="5" height="46" fill="#9C7A55"/>
+    <ellipse cx="26" cy="62" rx="24" ry="9" fill="#7DB37A" transform="rotate(-24 26 62)"/>
+    <ellipse cx="134" cy="62" rx="24" ry="9" fill="#7DB37A" transform="rotate(24 134 62)"/>
+    <ellipse cx="80" cy="74" rx="64" ry="10" fill="#5E9A5B"/>
+    ${fl.map(f => flower(...f)).join('')}
+  </svg>`;
+})();
+
+function startExam() {
+  currentQuizMode = 'exam';
+  const gens = [buildFamilyQ, buildFamilyQ, buildFamilyQ, buildFamilyQ, buildSchoolQ, buildSchoolQ, buildSchoolQ, buildSingleQ, buildSingleQ, buildSingleQ];
+  quizQueue = shuffle(gens).map(g => g());
+  quizIndex = 0;
+  currentCombo = 0;
+  quizCorrectCount = 0;
+  switchView('view-exam');
+  renderExam();
+}
+
+function renderExam() {
+  answeredCurrent = false;
+  const q = quizQueue[quizIndex];
+  document.getElementById('exam-progress').textContent = `第 ${quizIndex + 1} / ${quizQueue.length} 題`;
+  document.getElementById('exam-kind').textContent = q.kindLabel;
+  document.getElementById('exam-stem').innerHTML = q.stem;
+  document.getElementById('exam-combo').textContent = `🔥 ${currentCombo} 連擊`;
+
+  const box = document.getElementById('exam-options');
+  if (q.kind === 'basket') {
+    box.innerHTML = `<div class="basket-grid">${q.opts.map((o, i) => `
+      <button class="basket-opt" data-i="${i}" onclick="answerExam(${i})">
+        <span class="basket-label"><b>(${LETTERS[i]})</b> ${o.label}</span>
+        <span class="sign kai">${o.tici.word}</span>
+        ${FLOWER_SVG}
+      </button>`).join('')}</div>`;
+  } else if (q.kind === 'table') {
+    box.innerHTML = `<table class="exam-table kai">
+      <thead><tr><th></th><th>單位</th><th>工作內容</th></tr></thead>
+      <tbody>${q.opts.map((o, i) => `
+        <tr class="opt-row" data-i="${i}" onclick="answerExam(${i})">
+          <td class="k">(${LETTERS[i]})</td><td class="unit">${o.label}</td><td>${o.html}</td>
+        </tr>`).join('')}</tbody></table>`;
+  } else {
+    box.innerHTML = `<div class="list-grid">${q.opts.map((o, i) => `
+      <button class="list-opt kai" data-i="${i}" onclick="answerExam(${i})"><b>(${LETTERS[i]})</b> ${o.tici.word}</button>`).join('')}</div>`;
+  }
+
+  document.getElementById('exam-explain').classList.remove('show');
+  document.getElementById('exam-feedback').classList.remove('show');
+  window.scrollTo(0, 0);
+}
+
+function explainLine(q, o, k) {
+  const t = o.tici;
+  const who = o.label && q.kind !== 'list' ? `${o.label}：` : '';
+  if (o.ok) {
+    return `<div class="ex-row"><span class="ex-ok">✓</span> (${LETTERS[k]}) ${who}「${t.word}」屬於「${t.cat}」，用得對。</div>`;
+  }
+  const ex = catTici(o.occ).filter(x => x.word !== t.word).slice(0, 2).map(x => `「${x.word}」`).join('');
+  return `<div class="ex-row"><span class="ex-ng">✗</span> (${LETTERS[k]}) ${who}「${t.word}」是<b>「${t.cat}」</b>用的；這裡是「${o.occ}」，要用${ex}這類。</div>`;
+}
+
+function answerExam(i) {
+  if (answeredCurrent) return;
+  answeredCurrent = true;
+  const q = quizQueue[quizIndex];
+  const ok = i === q.answer;
+
+  document.querySelectorAll('#exam-options [data-i]').forEach(el => {
+    const k = +el.dataset.i;
+    el.classList.add('done');
+    if (k === q.answer) el.classList.add('correct');
+    else if (k === i) el.classList.add('wrong');
+  });
+
+  const explain = document.getElementById('exam-explain');
+  explain.innerHTML = '<div class="ex-title">📖 逐項解析</div>' + q.opts.map((o, k) => explainLine(q, o, k)).join('');
+  explain.classList.add('show');
+
+  const title = document.getElementById('exam-fb-title');
+  if (ok) {
+    currentCombo++;
+    quizCorrectCount++;
+    const earned = 20 + Math.min(currentCombo * 2, 20);
+    appState.score += earned;
+    if (currentCombo > appState.maxCombo) appState.maxCombo = currentCombo;
+    saveState();
+    sfxCorrect(currentCombo);
+    title.textContent = `🎉 答對了！（+${earned} 分）`;
+    title.style.color = 'var(--success)';
+    document.getElementById('exam-fb-sub').textContent = '看一下上面的解析，四個選項都弄懂最划算！';
+  } else {
+    currentCombo = 0;
+    sfxWrong();
+    // 選錯的那個、和正解那個都收進錯題本
+    [q.opts[i], q.opts[q.answer]].forEach(o => {
+      const t = o.tici;
+      recordMistake({ id: t.id, type: 'tici', word: t.word, answer: t.cat, tip: t.tip });
+    });
+    title.textContent = `😅 答案是 (${LETTERS[q.answer]})`;
+    title.style.color = 'var(--danger)';
+    document.getElementById('exam-fb-sub').textContent = '相關題辭已收進「錯題急救包」';
+  }
+  document.getElementById('exam-combo').textContent = `🔥 ${currentCombo} 連擊`;
+  document.getElementById('exam-next').textContent = quizIndex + 1 >= quizQueue.length ? '看結果 🏁' : '下一題 →';
+  document.getElementById('exam-feedback').classList.add('show');
+}
+
+function nextExam() {
+  quizIndex++;
+  if (quizIndex >= quizQueue.length) {
+    sfxComplete();
+    showResultModal();
+  } else {
+    renderExam();
+  }
 }
 
 // 啟動
