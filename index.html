@@ -1024,6 +1024,19 @@
     margin: 0 2px;
     background: #fff;
   }
+  .user-pill { cursor: pointer; font: inherit; max-width: 9em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  header .brand, header .header-stats { min-width: 0; }
+  header .brand { flex-shrink: 0; }
+  @media (max-width: 400px) {
+    .header-stats { gap: 5px; }
+    .header-stats .stat-pill, .header-stats .icon-btn { padding: 4px 7px; font-size: 13px; }
+    .user-pill { max-width: 5.2em; }
+  }
+  @media (max-width: 350px) {
+    #sound-btn { display: none; }  /* 320px 小手機擠不下，音效開關讓位給名字 */
+  }
+  .q-src { margin-top: 12px; font-size: 12.5px; color: var(--text-muted); line-height: 1.5; text-align: left; }
+  .pbox { display: inline-block; border: 1.5px solid var(--text-main); padding: 0 3px; margin: 0 2px; font-weight: 800; line-height: 1.3; }
   .pm { background: #FDE68A; color: var(--danger); font-weight: 900; border-radius: 3px; padding: 0 1px; }
   u.pn { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 5px; text-decoration-color: var(--secondary); }
   .psent {
@@ -1338,6 +1351,7 @@
     <span class="brand-title">應用文與成語大作戰</span>
   </div>
   <div class="header-stats">
+    <button class="stat-pill user-pill" onclick="openLogin()" aria-label="切換名字">👤 <span id="user-name">登入</span></button>
     <div class="stat-pill hide-sm">🔥 最高連擊 <span class="val" id="hdr-combo">0</span></div>
     <div class="stat-pill">⭐ <span class="val" id="hdr-score">0</span> 分</div>
     <button class="icon-btn" id="sound-btn" onclick="toggleSound()" aria-label="音效開關">🔊 音效</button>
@@ -1472,6 +1486,7 @@
       <div class="q-main-word" id="q-word">文定之喜</div>
       <button class="mnemonic-toggle" id="btn-mnemonic" onclick="toggleMnemonic()">💡 偷看關鍵字錦囊</button>
       <div class="mnemonic-box" id="q-mnemonic"></div>
+      <div class="q-src" id="q-src"></div>
     </div>
 
     <div class="options-grid" id="q-options"></div>
@@ -1499,6 +1514,7 @@
         <span class="exam-kind" id="exam-kind">家族花籃題</span>
       </div>
       <p class="exam-stem kai" id="exam-stem"></p>
+      <div class="q-src" id="exam-src"></div>
     </div>
 
     <div id="exam-options"></div>
@@ -1570,6 +1586,20 @@
     </div>
   </section>
 </main>
+
+<!-- 登入：先打名字（成績會回報給家長） -->
+<div class="modal-overlay" id="login-modal">
+  <div class="modal-card">
+    <div style="font-size:44px; margin-bottom:6px;">👋</div>
+    <h2 style="margin:0 0 6px; font-size:20px;">你的名字是？</h2>
+    <p style="color:var(--text-muted); margin:0 0 14px; font-size:14px;">打上名字再開始，答題成績會記在你的名字下面喔！</p>
+    <input id="login-name" class="search-box" maxlength="12" placeholder="例如：小明" style="margin-bottom:14px; text-align:center;" onkeydown="if(event.key==='Enter') doLogin()">
+    <div class="modal-actions">
+      <button class="btn btn-outline" id="login-cancel" onclick="closeLogin()">取消</button>
+      <button class="btn btn-primary" onclick="doLogin()">開始 →</button>
+    </div>
+  </div>
+</div>
 
 <!-- 結算彈窗 -->
 <div class="modal-overlay" id="result-modal">
@@ -1802,7 +1832,12 @@ let appState = {
 
 function loadState() {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
+    let raw = localStorage.getItem(stateKey());
+    // 登入功能上線前的舊紀錄：給第一個登入的人
+    if (!raw && localStorage.getItem(STORAGE_KEY) && !localStorage.getItem(STORAGE_KEY + '_claimed')) {
+      raw = localStorage.getItem(STORAGE_KEY);
+      localStorage.setItem(STORAGE_KEY + '_claimed', currentUser);
+    }
     if (raw) {
       const parsed = JSON.parse(raw);
       appState.score = parsed.score || 0;
@@ -1824,7 +1859,7 @@ function loadState() {
 
 function saveState() {
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+    if (currentUser) localStorage.setItem(stateKey(), JSON.stringify(appState));
   } catch (e) {}
   updateDashboard();
 }
@@ -1847,7 +1882,10 @@ function updateDashboard() {
 }
 
 // 每答一題記一次（答對／答錯／時間到都算）
-function tally(ok) {
+function tally(ok, label) {
+  session.answered++;
+  if (ok) session.correct++;
+  else if (label) session.wrong.push(String(label).slice(0, 20));
   appState.answered++;
   if (ok) appState.correct++;
   saveState();
@@ -1866,6 +1904,102 @@ function removeMistake(id) {
 }
 
 // ==========================================
+// 3b. 登入名字＋成績回報給家長（2026-12-05）
+//     每一輪（或中途離開）結束時，把「名字／模式／這輪作答與答對」送到家長的 Google 試算表。
+//     網址沒設定或沒網路時先存在手機裡（outbox），下次開網頁再補送。
+// ==========================================
+const USER_KEY = 'zh_lit_user';
+const OUTBOX_KEY = 'zh_lit_outbox';
+const REPORT_URL = '';  // Apps Script 網頁應用程式網址（report/Code.gs 部署後填進來）
+const REPORT_KEY = 'gw-7f3k9q';  // 只是擋亂投的暗號（網頁是公開的，不算密碼）
+let currentUser = '';
+const stateKey = () => STORAGE_KEY + '@' + currentUser;
+const freshState = () => ({ score: 0, maxCombo: 0, mistakes: [], answered: 0, correct: 0, seenWords: {}, seenCats: {}, seenPunct: {} });
+let session = { mode: '', answered: 0, correct: 0, wrong: [] };
+
+function deviceId() {
+  let d = localStorage.getItem('zh_lit_device');
+  if (!d) { d = Math.random().toString(36).slice(2, 7); localStorage.setItem('zh_lit_device', d); }
+  return d;
+}
+
+function beginSession(mode) {
+  endSession(false);
+  session = { mode, answered: 0, correct: 0, wrong: [] };
+}
+
+// finished＝整輪做完；中途離開也照樣回報（有答題才送）
+function endSession(finished) {
+  if (!currentUser || !session.mode || session.answered === 0) { session.answered = 0; return; }
+  const rec = {
+    k: REPORT_KEY, name: currentUser, device: deviceId(), mode: session.mode,
+    answered: session.answered, correct: session.correct, finished: !!finished,
+    wrong: session.wrong.slice(0, 15).join('、'),
+    totalAnswered: appState.answered, totalCorrect: appState.correct, score: appState.score,
+    at: new Date().toISOString()
+  };
+  session = { mode: session.mode, answered: 0, correct: 0, wrong: [] };
+  try {
+    const box = JSON.parse(localStorage.getItem(OUTBOX_KEY) || '[]');
+    box.push(rec);
+    localStorage.setItem(OUTBOX_KEY, JSON.stringify(box.slice(-200)));
+  } catch (e) {}
+  flushOutbox();
+}
+
+let flushing = false;
+async function flushOutbox() {
+  if (!REPORT_URL || flushing || !navigator.onLine) return;
+  flushing = true;
+  try {
+    let box = JSON.parse(localStorage.getItem(OUTBOX_KEY) || '[]');
+    while (box.length) {
+      // Apps Script 不回 CORS 標頭 → 用 no-cors 送出（看不到回應，但送得到）
+      await fetch(REPORT_URL, { method: 'POST', mode: 'no-cors', keepalive: true, headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(box[0]) });
+      box = JSON.parse(localStorage.getItem(OUTBOX_KEY) || '[]').slice(1);
+      localStorage.setItem(OUTBOX_KEY, JSON.stringify(box));
+    }
+  } catch (e) { /* 沒網路：留著下次送 */ }
+  flushing = false;
+}
+
+function openLogin() {
+  document.getElementById('login-name').value = currentUser;
+  document.getElementById('login-cancel').style.display = currentUser ? '' : 'none';
+  document.getElementById('login-modal').classList.add('show');
+  setTimeout(() => document.getElementById('login-name').focus(), 50);
+}
+function closeLogin() { document.getElementById('login-modal').classList.remove('show'); }
+
+function doLogin() {
+  const name = document.getElementById('login-name').value.replace(/[<>&"'\s]/g, '').slice(0, 12);
+  if (!name) { document.getElementById('login-name').focus(); return; }
+  endSession(false);
+  currentUser = name;
+  localStorage.setItem(USER_KEY, name);
+  appState = freshState();
+  loadState();
+  document.getElementById('user-name').textContent = name;
+  closeLogin();
+  goHome();
+}
+
+function initUser() {
+  currentUser = localStorage.getItem(USER_KEY) || '';
+  if (currentUser) {
+    document.getElementById('user-name').textContent = currentUser;
+    loadState();
+    flushOutbox();
+  } else {
+    updateDashboard();
+    openLogin();
+  }
+}
+window.addEventListener('online', flushOutbox);
+// 直接關掉網頁（滑掉 LINE）時也把這輪送出去
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') endSession(false); });
+
+// ==========================================
 // 4. 頁面切換工具
 // ==========================================
 let timerInterval = null;
@@ -1879,6 +2013,7 @@ function switchView(viewId) {
 }
 
 function goHome() {
+  endSession(false);
   switchView('view-home');
   updateDashboard();
 }
@@ -1932,6 +2067,7 @@ function showTiciTopics() {
 }
 
 function startTiciQuiz(themeName) {
+  beginSession('題辭分類王・' + themeName);
   currentQuizMode = 'tici';
   lastTiciTheme = themeName;
   const pool = themeName === "全範圍大亂鬥" ? ALL_TICI : ALL_TICI.filter(x => x.theme === themeName);
@@ -1988,6 +2124,7 @@ const BOSS_POOLS = [
 ];
 
 function startBossMode() {
+  beginSession('陷阱大魔王');
   currentQuizMode = 'boss';
   const trapCats = [...new Set(BOSS_POOLS.flat())];
   const trapTici = ALL_TICI.filter(x => trapCats.includes(x.cat));
@@ -2036,6 +2173,7 @@ function startMistakeTraining() {
   }).filter(Boolean);
 
   if (queue.length === 0) return;
+  beginSession('錯題特訓');
   currentQuizMode = 'mistake';
   quizQueue = queue;
   quizIndex = 0;
@@ -2063,6 +2201,8 @@ function renderQuestion() {
   }
   document.getElementById('quiz-combo').textContent = `🔥 ${currentCombo} 連擊`;
 
+  document.getElementById('q-src').textContent = q.src
+    || (q.type === 'punct' ? SRC_AI_BOOK : q.type === 'idiom' ? '🤖 AI 出題・成語取自題庫（62 組）' : '🤖 AI 出題・題辭取自題庫（226 個題辭）');
   const mBox = document.getElementById('q-mnemonic');
   mBox.textContent = "💡 記憶口訣：" + q.tip;
   mBox.classList.remove('show');
@@ -2114,7 +2254,7 @@ function handleTimeout() {
   if (answeredCurrent) return;
   answeredCurrent = true;
   sfxWrong();
-  tally(false);
+  tally(false, quizQueue[quizIndex].word);
   currentCombo = 0;
   document.getElementById('quiz-combo').textContent = `🔥 0 連擊`;
   const q = quizQueue[quizIndex];
@@ -2139,7 +2279,7 @@ function handleAnswer(btnEl) {
   const q = quizQueue[quizIndex];
   const isCorrect = btnEl.dataset.val === q.answer;
   revealAnswer(q);
-  tally(isCorrect);
+  tally(isCorrect, q.word);
 
   if (isCorrect) {
     currentCombo++;
@@ -2184,6 +2324,7 @@ function nextQuestion() {
 }
 
 function showResultModal() {
+  endSession(true);
   const rate = Math.round((quizCorrectCount / quizQueue.length) * 100);
   document.getElementById('modal-emoji').textContent = rate >= 80 ? '🏆' : '💪';
   document.getElementById('modal-title').textContent = `答對 ${quizCorrectCount} / ${quizQueue.length} 題（${rate}%）`;
@@ -2229,6 +2370,7 @@ function setMatchStatus(text, kind) {
 }
 
 function startIdiomMatch() {
+  beginSession('成語家族配對');
   matchRoundCount++;
   document.getElementById('match-round-lbl').textContent = `第 ${matchRoundCount} 回合`;
   document.getElementById('match-next-wrap').style.display = 'none';
@@ -2325,7 +2467,7 @@ function pickMember(mIdx) {
     }
   } else {
     sfxWrong();
-    tally(false);
+    tally(false, member.word);
     const el = document.getElementById(`mem-${mIdx}`);
     el.classList.add('error');
     setTimeout(() => el.classList.remove('error'), 350);
@@ -2840,6 +2982,7 @@ const FLOWER_SVG = (() => {
 })();
 
 function startExam() {
+  beginSession('會考情境題（題辭）');
   currentQuizMode = 'exam';
   // 每輪 10 題：花籃 3、表格 3、單一情境 2、使用判斷 1、LINE 群組 1（順序打亂）
   const gens = [buildFamilyQ, buildFamilyQ, buildFamilyQ, buildTableQ, buildTableQ, buildTableQ, buildSingleQ, buildSingleQ, buildSentenceQ, buildChatQ];
@@ -2861,6 +3004,7 @@ function renderExam() {
   document.getElementById('exam-progress').textContent = `第 ${quizIndex + 1} / ${quizQueue.length} 題`;
   document.getElementById('exam-kind').textContent = q.kindLabel;
   document.getElementById('exam-stem').innerHTML = q.stem;
+  document.getElementById('exam-src').textContent = q.src || '🤖 AI 出題・題辭取自題庫（226 個題辭）';
   document.getElementById('exam-combo').textContent = `🔥 ${currentCombo} 連擊`;
 
   const box = document.getElementById('exam-options');
@@ -2924,7 +3068,7 @@ function answerExam(i) {
   answeredCurrent = true;
   const q = quizQueue[quizIndex];
   const ok = i === q.answer;
-  tally(ok);
+  tally(ok, q.wlabel || q.kindLabel);
 
   document.querySelectorAll('#exam-options [data-i]').forEach(el => {
     const k = +el.dataset.i;
@@ -3127,6 +3271,48 @@ const PUNCT_EXAM = {
     '解題捷徑：先看第④格只能用頓號，剩 (C)(D)；再看第③格「趨近於零」意思已完足要用句號，答案 (D)'],
 };
 
+// 會考真題（心測中心公開試題本，2026-12-05 逐字對過原卷 PDF；答案依心測中心公布的參考答案）
+// 只收考點在課本 15 種符號範圍內的題目；解析是 AI 寫的
+const PB = s => `<span class="pbox">${s}</span>`;
+const SRC_CAP = (y, n) => `📌 出處：${y} 年國中教育會考 國文第 ${n} 題（心測中心公開試題；解析由 AI 撰寫）`;
+const SRC_AI_BOOK = '🤖 AI 出題・例句取自課本〈主題1 標點符號〉';
+const SRC_AI_NOTE = '🤖 AI 出題・依課本〈主題1 標點符號〉的說明與「註」改寫';
+const SRC_PHOTO = '📌 出處：練習卷題目（家長拍照提供；解析由 AI 撰寫）';
+const PUNCT_REAL = [
+  { id: 'cap104_14', src: SRC_CAP(104, 14),
+    stem: `「我只希望，我們的距離<span class="pblank"></span>我和所有野鳥的距離，永遠是這樣接近。」句中空格處填入下列哪一種標點符號最恰當？`,
+    opts: ['；', '！', '……', '——'], answer: 3,
+    ex: ['「我和所有野鳥的距離」是在補充說明「我們的距離」指的是什麼 → 破折號・行文中補充說明（課本：周瘋子——周正榮師父）'] },
+  { id: 'cap105_7', src: SRC_CAP(105, 7), long: true,
+    stem: '下列四句話的文字與標點符號稍有差異，何者含意與其他三者<span class="ask">相差最遠</span>？',
+    opts: ['<u class="pn">哆啦A夢</u>說他要帶<u class="pn">大雄</u>去暢遊未來世界。', '<u class="pn">哆啦A夢</u>說：「他要帶<u class="pn">大雄</u>去暢遊未來世界。」',
+      '<u class="pn">哆啦A夢</u>說：「我要帶<u class="pn">大雄</u>去暢遊未來世界。」', '<u class="pn">哆啦A夢</u>告訴<u class="pn">大雄</u>：「我要帶你去暢遊未來世界。」'], answer: 1,
+    ex: ['引號裡是「說話」的原話（引號・說話）。(B) 的引號裡是哆啦A夢的原話，他口中的「他」是<b>別人</b>，所以是別人要帶大雄去', '(A)(C)(D) 都是哆啦A夢自己要帶大雄去，只有 (B) 不一樣'] },
+  { id: 'cap106_19', src: SRC_CAP(106, 19),
+    stem: `「在國內的醫療系統，所謂的安寧照護還是偏重於生理層面<span class="pblank"></span>如何讓一個人在生病與往生過程中不要受到太多生理折磨。然而，一個即將往生<span class="pblank"></span>面臨生命最後一段歲月的人，他們的心理狀態是如何？我們如何從身心靈成長的角度幫助這樣的人？這種心理層面上的考慮更是必要。」這段文字 <span class="pblank"></span> 中的標點符號，依序填入下列何者最恰當？`,
+    opts: ['……　，', '——　、', '；　——', '。　：'], answer: 1,
+    ex: ['第一格「——」：後面「如何讓一個人……不要受到太多生理折磨」在補充說明「生理層面」是什麼（破折號・補充說明）',
+      '第二格「、」：「即將往生」「面臨生命最後一段歲月」是並列連用的語詞，一起形容「人」（頓號・並列連用的詞、語之間）'] },
+  { id: 'cap107_1', src: SRC_CAP(107, 1),
+    stem: `「我寧願去品嘗辛辣的憤怒，憤怒潑辣中仍不失狂放的熱情<span class="pblank"></span>我也寧願去深深咀嚼苦味，苦味中還有深沉的傷痛與悲哀，可以痛定思痛，有猛省的作用<span class="pblank"></span>唯獨酸腐，只有餿臭敗壞一途，是生命最無意義的浪費啊<span class="pblank"></span>」文中缺空處，依序填入下列哪一組標點符號最恰當？`,
+    opts: ['，　：　——', '，　；　……', '；　。　！', '；　，　？'], answer: 2,
+    ex: ['①「；」：「我寧願……」「我也寧願……」是兩組平列的句子（分號）',
+      '②「。」：前面兩組「寧願」的意思已完足，「唯獨酸腐」換一個新的意思（句號）',
+      '③「！」：「是生命最無意義的浪費啊」是感嘆句（驚嘆號・感嘆句之後）'] },
+  { id: 'cap111_7', src: SRC_CAP(111, 7),
+    stem: `「敘述記憶是件難事。記憶是一個整體，敘述的時候必須選擇將它一片片的切下，即使是一塊肉、一棵菜${PB('甲')}切下來後就再也拼不完整了，就算拼湊起來了${PB('乙')}也只算是死的標本，生命已蕩然${PB('丙')}何況記憶大部分的時候更像一陣風，來無影去無蹤的，要想將風片切下來，豈不完全是一場徒勞嗎${PB('丁')}」這段文字中的甲、乙、丙、丁四處，何者最適合使用標點符號中的<span class="ask">句號</span>？`,
+    opts: ['甲', '乙', '丙', '丁'], answer: 2,
+    ex: ['甲、乙：後面話還沒說完（語意未完）→ 逗號', '丙：「生命已蕩然」意思已完足，「何況……」開始新的意思 → 句號', '丁：「豈不完全是一場徒勞嗎」是反問 → 問號'] },
+  { id: 'cap112_3', src: SRC_CAP(112, 3),
+    stem: `「彎曲的生命旅路，常常會被安排與許多人與事錯身而過${PB('甲')}有些注定是淡漠的${PB('乙')}並淪為遺忘${PB('丙')}有些則產生強烈衝擊${PB('丁')}終至刻骨銘心。」這段文字中的甲、乙、丙、丁四處，何者最適合使用標點符號中的<span class="ask">分號</span>？`,
+    opts: ['甲', '乙', '丙', '丁'], answer: 2,
+    ex: ['「有些注定是淡漠的，並淪為遺忘」和「有些則產生強烈衝擊，終至刻骨銘心」是兩組平列的句子 → 兩組中間的丙用分號（課本：燕子去了……；楊柳枯了……）', '乙、丁在同一組句子裡面，用逗號'] },
+  { id: 'cap114_12', src: SRC_CAP(114, 12),
+    stem: `「我的本行是科學而非文學${PB('甲')}也許這正是我的缺失${PB('乙')}也許這反而是我的長處，無論如何我清楚明白${PB('丙')}科學需要人文的關懷${PB('丁')}而文學需要理性的自覺。」根據文意脈絡，甲乙丙丁四處，何者最適合填入標點符號中的<span class="ask">冒號</span>？`,
+    opts: ['甲', '乙', '丙', '丁'], answer: 2,
+    ex: ['丙：「我清楚明白」後面接的是「明白了什麼」，由這裡總起下文 → 冒號', '甲、乙、丁：都是句子中間的停頓，不是總起下文'] },
+];
+
 // 每個符號「什麼時候才用」（解析錯的選項用）
 const PUNCT_NOTE = {
   '。': '句號：意思已完足的句末才用', '，': '逗號：語意未完、語氣未結束的停頓', '、': '頓號：並列的詞語之間、條列次序之後',
@@ -3178,7 +3364,7 @@ function genPFill() {
   const marks = shuffle([it.a, ...shuffle(it.no).slice(0, 3)]);
   const opts = marks.map(x => ({ html: `<span class="psym">${pLabel(x)}</span>`, sym: x }));
   return {
-    punct: true, kind: 'plist', kindLabel: '標點填空', ids: [it.id], rec: [recItem(it)],
+    punct: true, kind: 'plist', wlabel: '填空・' + it.m, src: SRC_AI_BOOK, kindLabel: '標點填空', ids: [it.id], rec: [recItem(it)],
     answer: marks.indexOf(it.a), opts,
     stem: `下列句子中的 <span class="pblank"></span>，填入哪一個標點符號${askText(true, '最恰當', '')}？<span class="psent">${pFill(it.s, '', 'blank')}</span>`,
     explain: opts.map((o, k) => o.sym === it.a
@@ -3200,7 +3386,7 @@ function genPUse() {
     ? `「${esc(it.s).replace(it.w, `<u class="pn">${it.w}</u>`)}」句中加上專名號的「${it.w}」，屬於哪一類？`
     : `下列句子中<span class="pm">標色</span>的標點符號，屬於哪一種用法？<span class="psent">${pFill(it.s, it.a, 'hl')}</span>`;
   return {
-    punct: true, kind: 'psent', kindLabel: it.w ? '專名號分類' : '標點用法辨識', ids: [it.id], rec: [recItem(it)],
+    punct: true, kind: 'psent', wlabel: '用法・' + it.m, src: SRC_AI_BOOK, kindLabel: it.w ? '專名號分類' : '標點用法辨識', ids: [it.id], rec: [recItem(it)],
     answer: labels.indexOf(right), opts: labels.map(l => ({ html: l })),
     stem,
     explain: [`${ok$} 正解：<b>${right}</b>${it.why ? '（' + it.why + '）' : ''}`,
@@ -3222,7 +3408,7 @@ function genPJudge() {
   });
   opts.forEach(o => { o.rec = [recItem(o.it)]; });
   return {
-    punct: true, kind: 'psent', kindLabel: '標點正誤判斷', ids: items.map(x => x.id),
+    punct: true, kind: 'psent', src: SRC_AI_BOOK, kindLabel: '標點正誤判斷', ids: items.map(x => x.id),
     answer, opts,
     stem: `下列各句標點符號的使用，${askCorrect ? '只有哪一個' : '哪一個'}${askText(askCorrect, '正確', '有誤')}？`,
     explain: opts.map((o, k) => !o.wrong
@@ -3238,7 +3424,7 @@ function genPSeq() {
   if (!appState.seenPunct[PUNCT_EXAM.id] || Math.random() < 0.25) {
     roundPunct[PUNCT_EXAM.id] = 1;
     return {
-      punct: true, kind: 'plist', wide: true, kindLabel: '會考原題・依序填入', ids: [PUNCT_EXAM.id], rec: [],
+      punct: true, kind: 'plist', wide: true, src: SRC_PHOTO, kindLabel: '練習卷原題・依序填入', ids: [PUNCT_EXAM.id], rec: [],
       answer: PUNCT_EXAM.answer, opts: PUNCT_EXAM.opts.map(o => ({ html: `<span class="psym">${o.join('　')}</span>` })),
       stem: `<span class="psent">${pFill(PUNCT_EXAM.s, '', 'blank')}</span>上文中的缺空處，依序應填入何種標點符號${askText(true, '最恰當', '')}？`,
       explain: PUNCT_EXAM.ex.map(e => `<div>${e}</div>`)
@@ -3254,7 +3440,7 @@ function genPSeq() {
   }
   const order = shuffle(seqs);
   return {
-    punct: true, kind: 'plist', wide: true, kindLabel: '依序填入', ids: items.map(x => x.id),
+    punct: true, kind: 'plist', wide: true, src: SRC_AI_BOOK, kindLabel: '依序填入', ids: items.map(x => x.id),
     answer: order.indexOf(right),
     opts: order.map(s => ({ html: `<span class="psym">${s.join('　')}</span>`, rec: items.filter((x, k) => s[k] !== x.a).map(recItem) })),
     stem: `下列各句 <span class="pblank"></span> 中，依序應填入哪一組標點符號${askText(true, '最恰當', '')}？` +
@@ -3273,7 +3459,7 @@ function genPRule() {
     return { html: isTrue ? r.t : r.f, r, isTrue, rec: [{ id: 'punct_' + r.id, type: 'punct', word: r.t, answer: r.m + '・規則', tip: r.t }] };
   });
   return {
-    punct: true, kind: 'psent', kindLabel: '書寫規則判斷', ids: rules.map(x => x.id), answer, opts,
+    punct: true, kind: 'psent', src: SRC_AI_NOTE, kindLabel: '書寫規則判斷', ids: rules.map(x => x.id), answer, opts,
     stem: `關於標點符號的用法與書寫規則，下列敘述${askCorrect ? '只有哪一個' : '哪一個'}${askText(askCorrect, '正確', '錯誤')}？`,
     explain: opts.map((o, k) => o.isTrue ? `${ok$} (${LETTERS[k]}) 正確。` : `${ng$} (${LETTERS[k]}) 錯，應該是：${o.r.t}`)
   };
@@ -3287,7 +3473,7 @@ function genPName() {
   const rest = shuffle(PUNCT_MARKS.filter(x => x !== mk && !near.includes(x)));
   const pick = shuffle([mk, ...[...near, ...rest].slice(0, 3)]);
   return {
-    punct: true, kind: 'plist', kindLabel: '符號說明', ids: ['n_' + mk.m],
+    punct: true, kind: 'plist', src: SRC_AI_NOTE, kindLabel: '符號說明', ids: ['n_' + mk.m],
     rec: [{ id: 'punct_n_' + mk.m, type: 'punct', word: mk.desc, answer: mk.m, tip: `${mk.m}（${mk.sym}）：${mk.desc}` }],
     answer: pick.indexOf(mk), opts: pick.map(x => ({ html: `${x.m}<small class="psym-sm">${x.sym}</small>` })),
     stem: `課本說：「${mk.desc}」，這是哪一種標點符號？`,
@@ -3310,17 +3496,34 @@ function genPTitle() {
     };
   });
   return {
-    punct: true, kind: 'psent', kindLabel: '書名號《》〈〉', ids: items.map(x => x.id), answer, opts,
+    punct: true, kind: 'psent', src: SRC_AI_BOOK, kindLabel: '書名號《》〈〉', ids: items.map(x => x.id), answer, opts,
     stem: `下列書名號（乙式）的使用，${askCorrect ? '只有哪一個' : '哪一個'}${askText(askCorrect, '正確', '有誤')}？`,
     explain: opts.map((o, k) => `${o.wrong ? ng$ : ok$} (${LETTERS[k]}) ${o.x.cat}用 ${o.x.br.replace('|', '')}：${o.x.br.replace('|', o.x.t)}`)
   };
 }
 
+// 題型 0：會考真題（原題照抄，只有選項順序不動）
+function genPReal() {
+  const r = takeP(PUNCT_REAL, 1)[0];
+  const symOpts = !r.long && r.opts.every(o => o.length <= 6);
+  return {
+    punct: true, kind: r.long ? 'psent' : 'plist', wide: symOpts && r.opts.some(o => o.includes('　')),
+    wlabel: r.id.replace(/cap(\d+)_(\d+)/, '會考$1年第$2題'), src: r.src, kindLabel: '⭐ 會考真題', ids: [r.id],
+    rec: [{ id: 'punct_' + r.id, type: 'punct', word: r.src.replace('📌 出處：', '').replace(/（.*$/, ''), answer: '答案 (' + LETTERS[r.answer] + ') ' + plain(r.opts[r.answer]), tip: plain(r.ex.join(' ')) }],
+    answer: r.answer,
+    opts: r.opts.map(o => ({ html: r.long ? o : `<span class="psym">${o}</span>` })),
+    stem: r.stem,
+    explain: r.ex
+  };
+}
+
 function startPunct() {
+  beginSession('標點符號特訓');
   currentQuizMode = 'punct';
   roundPunct = {};
-  // 每輪 10 題：填空 3、用法 2、正誤 2、依序 1、規則 1、（符號說明 或 書名號）1
-  const gens = [genPFill, genPFill, genPFill, genPUse, genPUse, genPJudge, genPJudge, genPSeq, genPRule, Math.random() < 0.5 ? genPName : genPTitle];
+  // 每輪 10 題：會考真題 3、填空 2、用法 2、正誤 1、依序 1、（規則／符號說明／書名號）1
+  const extra = pickOne([genPRule, genPName, genPTitle]);
+  const gens = [genPReal, genPReal, genPReal, genPFill, genPFill, genPUse, genPUse, genPJudge, genPSeq, extra];
   quizQueue = shuffle(gens).map(g => g());
   quizIndex = 0;
   currentCombo = 0;
@@ -3348,6 +3551,10 @@ function buildPunctReview(m) {
   if (it) {
     const options = shuffle([it.a, ...shuffle(it.no).slice(0, 3)]).map(pLabel);
     return { id: m.id, type: 'punct', promptLabel: '□ 裡應該填哪一個標點符號？', word: plain(it.s), wordHtml: pFill(it.s, '', 'blank'), options, answer: pLabel(it.a), tip: m.tip };
+  }
+  const real = PUNCT_REAL.find(x => x.id === id);
+  if (real) {
+    return { id: m.id, type: 'punct', src: real.src, promptLabel: '⭐ 會考真題', word: plain(real.stem), wordHtml: real.stem, options: real.opts.map(plain), answer: plain(real.opts[real.answer]), tip: plain(real.ex.join(' ')) };
   }
   const z = ZHUAN_ITEMS.find(x => x.id === id);
   if (z) {
@@ -3387,7 +3594,7 @@ function checkPunctBank() {
 }
 
 // 啟動
-loadState();
+initUser();
 </script>
 </body>
 </html>
