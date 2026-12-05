@@ -2292,24 +2292,24 @@ const seenTiciCount = () => ALL_TICI.filter(t => appState.seenWords[t.word]).len
 const dayCount = () => Object.keys(appState.days || {}).length;
 // [id, 名稱, 條件說明, 獎金, 進度() → [目前, 目標], 隱藏?]
 const ACHS = [
-  ['a01', '初次見面', '玩完第一輪（幾分都算！）', 20, () => [Math.min(1, appState.rounds + (appState.answered > 0 ? 1 : 0)), 1]],
-  ['a02', '暖身完成', '累計作答 50 題（每天最多算 40 題）', 20, () => [appState.learnN, 50]],
-  ['a03', '百題達人', '累計作答 200 題（每天最多算 40 題）', 50, () => [appState.learnN, 200]],
-  ['a04', '錯題清零', '錯題本累積過 5 題以上，再把它全部複習到清空', 100, () => [appState.cleared ? 1 : 0, 1]],
-  ['a05', '一發入魂', '一整輪（10 題以上）全部答對', 50, () => [appState.perfect, 1]],
-  ['a06', '五連擊', '連續答對 5 題', 20, () => [appState.maxCombo, 5]],
-  ['a07', '十連擊', '連續答對 10 題', 50, () => [appState.maxCombo, 10]],
-  ['a08', '三天練功', '在 3 個不同的日子練習', 30, () => [dayCount(), 3]],
-  ['a09', '分散複習', '在 7 個不同的日子練習（不用連續，隔幾天複習記得更牢）', 80, () => [dayCount(), 7]],
-  ['a10', '標點初登場', '完成一整輪「標點符號特訓」', 20, () => [appState.punctRounds, 1]],
-  ['a11', '標點神射手', '標點符號特訓一輪答對 9 題以上', 50, () => [appState.punctBest, 9]],
-  ['a12', '題辭探險家', '會考情境題練過 100 個不同題辭', 50, () => [seenTiciCount(), 100]],
-  ['a13', '題辭全制霸', '226 個題辭全部練過', 150, () => [seenTiciCount(), 226]],
-  ['a14', '錯題剋星', '在「錯題特訓」答對 20 題', 30, () => [appState.mistakeFixed, 20]],
-  ['a15', '成語家族長', '成語家族配對累計配對成功 30 次', 30, () => [appState.cyOk, 30]],
-  ['a16', '真題獵人', '答對 5 題不同的會考真題（標點特訓裡的 📌）', 80, () => [Object.keys(appState.realOk || {}).length, 5]],
-  ['a17', '穩定輸出', '累計作答 100 題以上，答對率維持 80%', 80, () => [appState.answered >= 100 ? Math.round(appState.correct / appState.answered * 100) : 0, 80]],
-  ['a18', '年度國文之星', '解鎖其他 15 個成就', 200, () => [ACHS.filter(a => a[0] !== 'a18' && appState.ach[a[0]]).length, 15], true]
+  ['a01', '初次見面', '玩完第一輪（幾分都算！）', 50, () => [Math.min(1, appState.rounds + (appState.answered > 0 ? 1 : 0)), 1]],
+  ['a02', '暖身完成', '累計作答 50 題（每天最多算 40 題）', 50, () => [appState.learnN, 50]],
+  ['a03', '百題達人', '累計作答 200 題（每天最多算 40 題）', 150, () => [appState.learnN, 200]],
+  ['a04', '錯題清零', '錯題本累積過 5 題以上，再把它全部複習到清空', 300, () => [appState.cleared ? 1 : 0, 1]],
+  ['a05', '一發入魂', '一整輪（10 題以上）全部答對', 150, () => [appState.perfect, 1]],
+  ['a06', '五連擊', '連續答對 5 題', 50, () => [appState.maxCombo, 5]],
+  ['a07', '十連擊', '連續答對 10 題', 150, () => [appState.maxCombo, 10]],
+  ['a08', '三天練功', '在 3 個不同的日子練習', 100, () => [dayCount(), 3]],
+  ['a09', '分散複習', '在 7 個不同的日子練習（不用連續，隔幾天複習記得更牢）', 250, () => [dayCount(), 7]],
+  ['a10', '標點初登場', '完成一整輪「標點符號特訓」', 50, () => [appState.punctRounds, 1]],
+  ['a11', '標點神射手', '標點符號特訓一輪答對 9 題以上', 150, () => [appState.punctBest, 9]],
+  ['a12', '題辭探險家', '會考情境題練過 100 個不同題辭', 200, () => [seenTiciCount(), 100]],
+  ['a13', '題辭全制霸', '226 個題辭全部練過', 600, () => [seenTiciCount(), 226]],
+  ['a14', '錯題剋星', '在「錯題特訓」答對 20 題', 150, () => [appState.mistakeFixed, 20]],
+  ['a15', '成語家族長', '成語家族配對累計配對成功 30 次', 100, () => [appState.cyOk, 30]],
+  ['a16', '真題獵人', '答對 5 題不同的會考真題（標點特訓裡的 📌）', 250, () => [Object.keys(appState.realOk || {}).length, 5]],
+  ['a17', '穩定輸出', '累計作答 100 題以上，答對率維持 80%', 250, () => [appState.answered >= 100 ? Math.round(appState.correct / appState.answered * 100) : 0, 80]],
+  ['a18', '年度國文之星', '解鎖其他 15 個成就', 600, () => [ACHS.filter(a => a[0] !== 'a18' && appState.ach[a[0]]).length, 15], true]
 ].map(([id, title, desc, bonus, prog, hidden]) => ({ id, title, desc, bonus, prog, hidden: !!hidden }));
 const ACH_BY = Object.fromEntries(ACHS.map(a => [a.id, a]));
 const achImg = id => 'ach/' + id + '.jpg';
