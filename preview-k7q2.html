@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>成就卡搶先看（家長用）</title>
+<style>
+  :root { --bg: #FAF7F1; --ink: #2C2A29; --muted: #6B6560; --accent: #C96442; --gold: #B8862F; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font-family: "Noto Sans TC", "Microsoft JhengHei", system-ui, sans-serif; }
+  header { padding: 18px 16px 6px; max-width: 1100px; margin: 0 auto; }
+  h1 { margin: 0 0 6px; font-size: 22px; }
+  .sub { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.7; }
+  .sum { margin: 10px 0 0; font-weight: 700; color: var(--gold); }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; padding: 14px 16px 40px; max-width: 1100px; margin: 0 auto; }
+  .card { background: #fff; border-radius: 14px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,.08); cursor: pointer; border: 0; padding: 0; text-align: left; font: inherit; color: inherit; }
+  .card img { width: 100%; aspect-ratio: 2/3; object-fit: cover; display: block; }
+  .card .t { padding: 8px 10px 10px; }
+  .card b { display: block; font-size: 15px; }
+  .card span { font-size: 13px; color: var(--gold); font-weight: 700; }
+  .card .no { color: #fff; font-weight: 700; }
+  .no { display: inline-block; min-width: 22px; padding: 0 6px; margin-right: 4px; border-radius: 11px; background: var(--accent); color: #fff; font-size: 12px; text-align: center; }
+  .hid { color: #7A4FB0 !important; }
+  #big { position: fixed; inset: 0; background: rgba(30,25,20,.82); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 9; }
+  #big.show { display: flex; }
+  .bigcard { background: #fff; border-radius: 18px; max-width: 420px; width: 100%; max-height: 100%; overflow: auto; padding: 14px; }
+  .bigcard img { width: 100%; border-radius: 12px; display: block; }
+  .bigcard h2 { margin: 12px 0 4px; font-size: 21px; text-align: center; }
+  .bigcard p { margin: 4px 0; text-align: center; color: var(--muted); line-height: 1.6; }
+  .row { display: flex; gap: 8px; margin-top: 12px; }
+  .row a, .row button { flex: 1; padding: 11px 8px; border-radius: 12px; border: 1.5px solid #E2DBD0; background: #fff; font: inherit; font-weight: 700; text-align: center; color: var(--ink); text-decoration: none; cursor: pointer; white-space: nowrap; }
+</style>
+</head>
+<body>
+<header>
+  <h1>🔍 成就卡搶先看（家長用）</h1>
+  <p class="sub">18 張全部直接打開看。這頁跟遊戲紀錄完全分開：不會解鎖成就、不會回報、不會出現在工作台。<br>點卡片看大圖、達成條件、獎金；這頁網址別給姪女，給她就失去神秘感了 🤫</p>
+  <p class="sum" id="sum"></p>
+</header>
+<div class="grid" id="grid"></div>
+<div id="big" onclick="if(event.target===this)closeBig()">
+  <div class="bigcard">
+    <img id="b-img" alt="">
+    <h2 id="b-title"></h2>
+    <p id="b-desc"></p>
+    <p id="b-bonus" style="color:var(--gold);font-weight:700;"></p>
+    <div class="row">
+      <a id="b-dl" download>⬇️ 下載</a>
+      <button onclick="closeBig()">關閉</button>
+    </div>
+  </div>
+</div>
+<script>
+// 跟 index.html 的 ACHS 同步（改成就條件／獎金時兩邊一起改）
+const ACHS = [
+  ['a01', '初次見面', '玩完第一輪（幾分都算！）', 50],
+  ['a02', '暖身完成', '累計作答 50 題', 50],
+  ['a03', '百題達人', '累計作答 200 題', 150],
+  ['a04', '錯題清零', '錯題本累積過 5 題以上，再把它全部複習到清空', 300],
+  ['a05', '一發入魂', '一整輪（10 題以上）全部答對', 150],
+  ['a06', '五連擊', '連續答對 5 題', 50],
+  ['a07', '十連擊', '連續答對 10 題', 150],
+  ['a08', '三天練功', '在 3 個不同的日子練習', 100],
+  ['a09', '分散複習', '在 7 個不同的日子練習（不用連續）', 250],
+  ['a10', '標點初登場', '完成一整輪「標點符號特訓」', 50],
+  ['a11', '標點神射手', '標點符號特訓一輪答對 9 題以上', 150],
+  ['a12', '題辭探險家', '會考情境題練過 100 個不同題辭', 200],
+  ['a13', '題辭全制霸', '226 個題辭全部練過', 600],
+  ['a14', '錯題剋星', '在「錯題特訓」答對 20 題', 150],
+  ['a15', '成語家族長', '成語家族配對累計配對成功 30 次', 100],
+  ['a16', '真題獵人', '答對 5 題不同的會考真題', 250],
+  ['a17', '穩定輸出', '累計作答 100 題以上，答對率維持 80%', 250],
+  ['a18', '年度國文之星', '解鎖其他 15 個成就（隱藏成就）', 600, true],
+];
+const v = '?v=' + Date.now();   // 每次都抓最新圖，不吃手機快取
+document.getElementById('sum').textContent = `共 ${ACHS.length} 張・獎金總額 NT$${ACHS.reduce((t, a) => t + a[3], 0)}`;
+document.getElementById('grid').innerHTML = ACHS.map((a, i) =>
+  `<button class="card" onclick="openBig(${i})"><img src="ach/t/${a[0]}.jpg${v}" loading="lazy" alt="">` +
+  `<div class="t"><b><span class="no">${i + 1}</span>${a[1]}</b><span class="${a[4] ? 'hid' : ''}">NT$${a[3]}${a[4] ? '・隱藏' : ''}</span></div></button>`).join('');
+function openBig(i) {
+  const a = ACHS[i];
+  document.getElementById('b-img').src = `ach/${a[0]}.jpg${v}`;
+  document.getElementById('b-title').textContent = `${i + 1}. ${a[1]}`;
+  document.getElementById('b-desc').textContent = '達成條件：' + a[2];
+  document.getElementById('b-bonus').textContent = '💰 獎金 NT$' + a[3];
+  const dl = document.getElementById('b-dl'); dl.href = `ach/${a[0]}.jpg`; dl.download = `${a[0]}_${a[1]}.jpg`;
+  document.getElementById('big').classList.add('show');
+}
+function closeBig() { document.getElementById('big').classList.remove('show'); }
+</script>
+</body>
+</html>
