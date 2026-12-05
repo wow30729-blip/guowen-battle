@@ -20,6 +20,10 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="國文大作戰">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
+<!-- 字型：jf 粉圓體（Huninn，圓體、輕鬆風；Google Fonts 會依用到的字分段下載） -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Huninn&display=swap" rel="stylesheet">
 <style>
   :root {
     --bg-paper: #FAF9F6;
@@ -62,7 +66,7 @@
     background-image: radial-gradient(#E5E0D8 1px, transparent 1px);
     background-size: 20px 20px;
     color: var(--text-main);
-    font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", sans-serif;
+    font-family: "Huninn", -apple-system, BlinkMacSystemFont, "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", sans-serif;
     line-height: 1.6;
     min-height: 100vh;
     min-height: 100dvh;
@@ -1008,7 +1012,7 @@
   }
 
   .kai {
-    font-family: "BiauKai", "DFKai-SB", "標楷體", "Kaiti TC", "STKaiti", "KaiTi", serif;
+    font-family: "Huninn", "PingFang TC", "Microsoft JhengHei", sans-serif; /* 原本是標楷體，他嫌太硬改圓體 */
   }
 
   /* 標點符號題 */
