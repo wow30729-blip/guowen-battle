@@ -1805,6 +1805,7 @@
       <button class="btn btn-outline" id="am-av">🖼️ 當頭貼</button>
       <button class="btn btn-primary" id="am-wishbtn">🌠 許願</button>
     </div>
+    <button class="btn btn-outline" id="am-replay" style="width:100%; margin-top:8px;">🔁 重看解鎖動畫（再聽一次）</button>
     <p class="crop-tip" style="margin:10px 0 0;">在 LINE 裡下載不了的話：長按照片 →「儲存圖片」</p>
     <button class="link-btn" onclick="closeAchModal()">關閉</button>
   </div>
@@ -1844,7 +1845,7 @@
       <div class="ufx-desc" id="ufx-desc"></div>
       <div class="ufx-bonus" id="ufx-bonus"></div>
       <div class="ufx-actions">
-        <button class="btn btn-outline" onclick="ufxWish()">🌠 許願</button>
+        <button class="btn btn-outline" id="ufx-wish" onclick="ufxWish()">🌠 許願</button>
         <button class="btn btn-primary" id="ufx-next" onclick="ufxNext()">收下 ✓</button>
       </div>
     </div>
@@ -2383,11 +2384,16 @@ function closeRest(home) {
   if (home) { closeModal(); goHome(); }
 }
 
-function showNextUnlock() {
-  if (ufxOpen || !appState.achNew.length) return;
-  const id = appState.achNew[0], a = ACH_BY[id];
-  if (!a) { appState.achNew.shift(); saveState(); return showNextUnlock(); }
+// replayId：從收藏冊「重看解鎖動畫」進來（當下沒聽到配音也能再看一次；不會重複算獎金、不會再回報）
+let ufxReplay = false;
+function showNextUnlock(replayId) {
+  if (ufxOpen) return;
+  ufxReplay = typeof replayId === 'string';
+  if (!ufxReplay && !appState.achNew.length) return;
+  const id = ufxReplay ? replayId : appState.achNew[0], a = ACH_BY[id];
+  if (!a) { if (!ufxReplay) { appState.achNew.shift(); saveState(); return showNextUnlock(); } return; }
   ufxOpen = true; ufxCur = a;
+  document.getElementById('ufx-wish').style.display = appState.wishes[id] ? 'none' : '';
   const fx = document.getElementById('unlock-fx');
   fx.classList.remove('flipped');
   const first = id === 'a01';
@@ -2395,9 +2401,9 @@ function showNextUnlock() {
   document.getElementById('ufx-img').src = achImg(id);
   document.getElementById('ufx-title').textContent = a.title;
   document.getElementById('ufx-desc').textContent = a.desc;
-  const later = appState.achNew.slice(1).reduce((t, x) => t + (ACH_BY[x] ? ACH_BY[x].bonus : 0), 0);  // 還沒翻的不算進累積
-  document.getElementById('ufx-bonus').textContent = `💰 獎金 +NT$${a.bonus}　（累積 NT$${achBonus() - later}）`;
-  document.getElementById('ufx-next').textContent = appState.achNew.length > 1 ? `下一張（還有 ${appState.achNew.length - 1}）→` : '收下 ✓';
+  const later = ufxReplay ? 0 : appState.achNew.slice(1).reduce((t, x) => t + (ACH_BY[x] ? ACH_BY[x].bonus : 0), 0);  // 還沒翻的不算進累積
+  document.getElementById('ufx-bonus').textContent = ufxReplay ? `💰 獎金 NT$${a.bonus}` : `💰 獎金 +NT$${a.bonus}　（累積 NT$${achBonus() - later}）`;
+  document.getElementById('ufx-next').textContent = ufxReplay ? '關閉 ✓' : appState.achNew.length > 1 ? `下一張（還有 ${appState.achNew.length - 1}）→` : '收下 ✓';
   // 彩帶
   const box = document.getElementById('ufx-confetti');
   const colors = ['#F2C46D', '#FF8A8A', '#8AD1FF', '#B4F08A', '#D8A8FF', '#FFFFFF'];
@@ -2417,6 +2423,11 @@ function showNextUnlock() {
 }
 
 function ufxNext() {
+  if (ufxReplay) {
+    document.getElementById('unlock-fx').classList.remove('show', 'flipped');
+    ufxOpen = false; ufxReplay = false;
+    return;
+  }
   appState.achNew.shift();
   saveState();
   document.getElementById('unlock-fx').classList.remove('show', 'flipped');
@@ -2510,6 +2521,7 @@ function openAchModal(id) {
   if (w) wb.textContent = '🌠 我的願望：' + w;
   btn.style.display = w ? 'none' : '';
   btn.onclick = () => openWish(id);
+  document.getElementById('am-replay').onclick = () => { closeAchModal(); showNextUnlock(id); };
   document.getElementById('am-av').onclick = () => { closeAchModal(); startCrop(achImg(id)); document.getElementById('avatar-modal').classList.add('show'); };
   document.getElementById('ach-modal').classList.add('show');
 }
@@ -2534,6 +2546,7 @@ function sendWish() {
   saveState();
   pushOutbox({ k: REPORT_KEY, type: 'wish', name: currentUser, device: deviceId(), ach: a.id, title: a.title, wish: text, at: new Date().toISOString() });
   closeWish();
+  if (ufxCur && ufxCur.id === a.id) document.getElementById('ufx-wish').style.display = 'none';  // 一個成就只能許一次
   playVoice('v_wish');
   toast('🌠 願望送出了！');
   if (document.getElementById('ach-modal').classList.contains('show')) openAchModal(a.id);
