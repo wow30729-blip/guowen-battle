@@ -1725,7 +1725,7 @@
       <div><div class="num" id="ach-bonus">NT$0</div><div class="lbl">累積獎金</div></div>
       <div><div class="num" id="ach-wish-left">0</div><div class="lbl">可許願次數</div></div>
     </div>
-    <p class="ach-hint">每解開一個成就，就會得到：<b>一張你的專屬照片</b>（可以下載、可以當頭貼）、<b>一筆獎金</b>、<b>一次許願機會</b>（想要的東西、想要的 AI 照片風格都可以寫）。問號後面是什麼？要自己解開才知道！<br>💡 成就看的是「學會了沒」：答對、練過的範圍、把錯題弄懂。<b>每天練一點、隔幾天複習</b>最有效；連續練 30 分鐘會提醒你讓眼睛休息 10 分鐘。</p>
+    <p class="ach-hint">每解開一個成就，就會得到：<b>一張你的專屬照片</b>（可以下載、可以當頭貼）、<b>一筆獎金</b>、<b>一次許願機會</b>（想要的東西、想要的 AI 照片風格都可以寫）。問號後面是什麼？要自己解開才知道！<br>💡 成就看的是「學會了沒」：答對、練過的範圍、把錯題弄懂。<b>每天練一點、隔幾天複習</b>最有效；連續練超過 1 小時會提醒你讓眼睛休息 10 分鐘。</p>
     <div class="ach-grid" id="ach-grid"></div>
   </section>
 
@@ -1852,11 +1852,11 @@
   </div>
 </div>
 
-<!-- 休息提醒：連續使用 30 分鐘跳一次（護眼 3010） -->
+<!-- 休息提醒：連續使用超過 1 小時跳一次 -->
 <div class="modal-overlay" id="rest-modal" style="z-index:420;">
   <div class="modal-card">
     <div style="font-size:48px; margin-bottom:6px;">👀</div>
-    <h2 style="margin:0 0 8px; font-size:21px;">已經連續練 <span id="rest-min">30</span> 分鐘囉！</h2>
+    <h2 style="margin:0 0 8px; font-size:21px;">已經連續練 <span id="rest-min">60</span> 分鐘囉！</h2>
     <p style="margin:0 0 8px; line-height:1.7;">好認真 👍 該讓眼睛休息一下了</p>
     <p style="color:var(--text-muted); margin:0 0 18px; line-height:1.7; font-size:15px;"><span style="white-space:nowrap">起來喝口水、看看窗外遠方，</span><span style="white-space:nowrap">休息 <b>10 分鐘</b>再回來。</span><br><span style="white-space:nowrap">中間休息一下，</span><span style="white-space:nowrap">大腦反而記得更牢！</span></p>
     <div class="modal-actions">
@@ -2281,8 +2281,8 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
 //     解鎖與願望都會回報給家長（工作台「國文大作戰」頁）。頭貼只存在這支手機，不會上傳。
 // ==========================================
 // 設計原則（他 12-06 定調）：成就獎勵「學會」（答對率、涵蓋範圍、清錯題、真題），不獎勵「玩很久」。
-// 連續天數不設成就（不用每天打卡）。12-06 他改：題數不設每日上限，改成「連續使用太久提醒休息」（教育部護眼 3010：用眼 30 分鐘休息 10 分鐘）。
-const REST_AFTER = 30 * 60 * 1000;   // 連續使用 30 分鐘提醒
+// 連續天數不設成就（不用每天打卡）。12-06 他改：題數不設每日上限，改成「連續使用超過 1 小時提醒休息 10 分鐘」。
+const REST_AFTER = 60 * 60 * 1000;   // 連續使用 1 小時提醒（他 12-06 定：大於一小時再提醒）
 const REST_GAP = 10 * 60 * 1000;     // 離開網頁或沒碰畫面 10 分鐘以上＝算有休息，重新計時
 const REST_AGAIN = 10 * 60 * 1000;   // 提醒後還繼續玩，再過 10 分鐘再提醒
 const seenTiciCount = () => ALL_TICI.filter(t => appState.seenWords[t.word]).length;
