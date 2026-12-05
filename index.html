@@ -1725,7 +1725,7 @@
       <div><div class="num" id="ach-bonus">NT$0</div><div class="lbl">累積獎金</div></div>
       <div><div class="num" id="ach-wish-left">0</div><div class="lbl">可許願次數</div></div>
     </div>
-    <p class="ach-hint">每解開一個成就，就會得到：<b>一張你的專屬照片</b>（可以下載、可以當頭貼）、<b>一筆獎金</b>、<b>一次許願機會</b>（想要的東西、想要的 AI 照片風格都可以寫）。問號後面是什麼？要自己解開才知道！<br>💡 成就看的是「學會了沒」：答對、練過的範圍、把錯題弄懂。題數每天最多算 40 題，一次寫很久不會比較快，<b>每天練一點、隔幾天複習</b>最有效。</p>
+    <p class="ach-hint">每解開一個成就，就會得到：<b>一張你的專屬照片</b>（可以下載、可以當頭貼）、<b>一筆獎金</b>、<b>一次許願機會</b>（想要的東西、想要的 AI 照片風格都可以寫）。問號後面是什麼？要自己解開才知道！<br>💡 成就看的是「學會了沒」：答對、練過的範圍、把錯題弄懂。<b>每天練一點、隔幾天複習</b>最有效；連續練 30 分鐘會提醒你讓眼睛休息 10 分鐘。</p>
     <div class="ach-grid" id="ach-grid"></div>
   </section>
 
@@ -1852,17 +1852,17 @@
   </div>
 </div>
 
-<!-- 休息提醒：一天寫滿 40 題跳一次 -->
+<!-- 休息提醒：連續使用 30 分鐘跳一次（護眼 3010） -->
 <div class="modal-overlay" id="rest-modal" style="z-index:420;">
   <div class="modal-card">
-    <div style="font-size:48px; margin-bottom:6px;">🌙</div>
-    <h2 style="margin:0 0 8px; font-size:21px;">今天練得很夠囉！</h2>
-    <p style="margin:0 0 8px; line-height:1.7;">今天已經寫了 <b id="rest-n">40</b> 題，很棒 👍</p>
-    <p style="color:var(--text-muted); margin:0 0 18px; line-height:1.7; font-size:15px;"><span style="white-space:nowrap">大腦要休息、睡一覺，</span><span style="white-space:nowrap">記憶才會固定下來。</span><br><span style="white-space:nowrap">今天的成就進度先算到這裡，</span><span style="white-space:nowrap"><b>明天再來複習</b>會記得更牢！</span></p>
+    <div style="font-size:48px; margin-bottom:6px;">👀</div>
+    <h2 style="margin:0 0 8px; font-size:21px;">已經連續練 <span id="rest-min">30</span> 分鐘囉！</h2>
+    <p style="margin:0 0 8px; line-height:1.7;">好認真 👍 該讓眼睛休息一下了</p>
+    <p style="color:var(--text-muted); margin:0 0 18px; line-height:1.7; font-size:15px;"><span style="white-space:nowrap">起來喝口水、看看窗外遠方，</span><span style="white-space:nowrap">休息 <b>10 分鐘</b>再回來。</span><br><span style="white-space:nowrap">中間休息一下，</span><span style="white-space:nowrap">大腦反而記得更牢！</span></p>
     <div class="modal-actions">
-      <button class="btn btn-primary" onclick="closeRest(true)">好，今天到這裡 👋</button>
+      <button class="btn btn-primary" onclick="closeRest(true)">好，去休息 👋</button>
     </div>
-    <button class="link-btn" onclick="closeRest(false)">我把這題看完就好</button>
+    <button class="link-btn" onclick="closeRest(false)">我把這輪做完就去</button>
   </div>
 </div>
 
@@ -2117,8 +2117,7 @@ function loadState() {
       appState.seenCats = parsed.seenCats || {};
       appState.seenPunct = parsed.seenPunct || {};
       for (const k of ACH_FIELDS) if (parsed[k] !== undefined && parsed[k] !== null) appState[k] = parsed[k];
-      // 成就上線前就玩過的人：題數先算進來（最多一天份），錯題高峰用目前的錯題數
-      if (parsed.learnN === undefined) appState.learnN = Math.min(appState.answered, DAILY_CAP);
+      // 成就上線前就玩過的人：錯題高峰用目前的錯題數
       if (parsed.mistakePeak === undefined) appState.mistakePeak = appState.mistakes.length;
     }
     if (localStorage.getItem(STORAGE_KEY + '_sound') === '0') {
@@ -2161,11 +2160,6 @@ function tally(ok, label) {
   else if (label) session.wrong.push(String(label).slice(0, 20));
   appState.answered++;
   if (ok) appState.correct++;
-  // 今天的題數；成就用的題數每天最多算 DAILY_CAP 題（練太久不會更快拿到成就）
-  const td = new Date().toLocaleDateString('sv-SE');
-  if (!appState.today || appState.today.d !== td) appState.today = { d: td, n: 0 };
-  appState.today.n++;
-  if (appState.today.n <= DAILY_CAP) appState.learnN++;
   saveState();
 }
 
@@ -2287,15 +2281,17 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
 //     解鎖與願望都會回報給家長（工作台「國文大作戰」頁）。頭貼只存在這支手機，不會上傳。
 // ==========================================
 // 設計原則（他 12-06 定調）：成就獎勵「學會」（答對率、涵蓋範圍、清錯題、真題），不獎勵「玩很久」。
-// 題數類進度每天最多算 DAILY_CAP 題；連續天數不設成就（不用每天打卡）；一天寫滿就跳出休息提醒。
-const DAILY_CAP = 40;
+// 連續天數不設成就（不用每天打卡）。12-06 他改：題數不設每日上限，改成「連續使用太久提醒休息」（教育部護眼 3010：用眼 30 分鐘休息 10 分鐘）。
+const REST_AFTER = 30 * 60 * 1000;   // 連續使用 30 分鐘提醒
+const REST_GAP = 10 * 60 * 1000;     // 離開網頁或沒碰畫面 10 分鐘以上＝算有休息，重新計時
+const REST_AGAIN = 10 * 60 * 1000;   // 提醒後還繼續玩，再過 10 分鐘再提醒
 const seenTiciCount = () => ALL_TICI.filter(t => appState.seenWords[t.word]).length;
 const dayCount = () => Object.keys(appState.days || {}).length;
 // [id, 名稱, 條件說明, 獎金, 進度() → [目前, 目標], 隱藏?]
 const ACHS = [
   ['a01', '初次見面', '玩完第一輪（幾分都算！）', 50, () => [Math.min(1, appState.rounds + (appState.answered > 0 ? 1 : 0)), 1]],
-  ['a02', '暖身完成', '累計作答 50 題（每天最多算 40 題）', 50, () => [appState.learnN, 50]],
-  ['a03', '百題達人', '累計作答 200 題（每天最多算 40 題）', 150, () => [appState.learnN, 200]],
+  ['a02', '暖身完成', '累計作答 50 題', 50, () => [appState.answered, 50]],
+  ['a03', '百題達人', '累計作答 200 題', 150, () => [appState.answered, 200]],
   ['a04', '錯題清零', '錯題本累積過 5 題以上，再把它全部複習到清空', 300, () => [appState.cleared ? 1 : 0, 1]],
   ['a05', '一發入魂', '一整輪（10 題以上）全部答對', 150, () => [appState.perfect, 1]],
   ['a06', '五連擊', '連續答對 5 題', 50, () => [appState.maxCombo, 5]],
@@ -2370,19 +2366,48 @@ function maybeShowUnlocks(delay = 500) {
   setTimeout(showNextUnlock, delay);
 }
 
-// 一天寫滿 DAILY_CAP 題 → 溫和提醒休息（一天只跳一次，不擋她繼續）
-function maybeRest() {
-  const td = new Date().toLocaleDateString('sv-SE');
-  if (ufxOpen || !currentUser || !appState.today || appState.today.d !== td || appState.today.n < DAILY_CAP || appState.restShown === td) return;
-  appState.restShown = td;
-  saveState();
-  document.getElementById('rest-n').textContent = appState.today.n;
+// ---- 連續使用計時（存在這支手機，換人玩也算同一雙眼睛在看） ----
+// 每次點畫面記一次「最後活動時間」；跟上次活動隔 ≥ REST_GAP（關掉網頁、切到別的 App、放著不碰）就算休息過，重新計時。
+// 判斷不到的：她離開去滑別的 App 也會被當成休息（網頁只知道「有沒有在用這個網頁」）。
+const ACT_KEY = 'zh_lit_active';
+let act = (() => { try { return JSON.parse(localStorage.getItem(ACT_KEY)) || null; } catch (e) { return null; } })();
+let restPending = false;
+function markActive() {
+  const now = Date.now();
+  if (!act || now - act.last >= REST_GAP) act = { start: now, last: now, warned: 0 };  // 休息夠了 → 新的一段
+  else act.last = now;
+  if (!markActive._t || now - markActive._t > 10000) {  // 最多 10 秒寫一次
+    markActive._t = now;
+    try { localStorage.setItem(ACT_KEY, JSON.stringify(act)); } catch (e) {}
+  }
+}
+function checkRest() {
+  if (!act || document.visibilityState !== 'visible') return;
+  const now = Date.now();
+  if (now - act.last >= REST_GAP) return;                    // 放著沒碰，不算在用
+  const due = act.warned ? act.warned + REST_AGAIN : act.start + REST_AFTER;
+  if (now < due) return;
+  // 作答中不打斷：等這一輪結束（結算畫面／回大廳）再跳
+  const quiet = document.getElementById('view-home').classList.contains('active') || document.getElementById('view-ach').classList.contains('active')
+    || document.getElementById('result-modal').classList.contains('show');
+  if (!quiet || ufxOpen) { restPending = true; return; }
+  showRest();
+}
+function maybeRest() { if (restPending) { restPending = false; checkRest(); } }
+function showRest() {
+  restPending = false;
+  act.warned = Date.now();
+  try { localStorage.setItem(ACT_KEY, JSON.stringify(act)); } catch (e) {}
+  document.getElementById('rest-min').textContent = Math.max(1, Math.round((act.last - act.start) / 60000));
   document.getElementById('rest-modal').classList.add('show');
 }
 function closeRest(home) {
   document.getElementById('rest-modal').classList.remove('show');
   if (home) { closeModal(); goHome(); }
 }
+['pointerdown', 'keydown'].forEach(ev => document.addEventListener(ev, markActive, { passive: true }));
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { markActive(); checkRest(); } });
+setInterval(checkRest, 30000);
 
 // replayId：從收藏冊「重看解鎖動畫」進來（當下沒聽到配音也能再看一次；不會重複算獎金、不會再回報）
 let ufxReplay = false;
