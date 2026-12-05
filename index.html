@@ -1002,8 +1002,50 @@
     background: linear-gradient(135deg, #FFFFFF 55%, var(--primary-light));
   }
 
+  .mode-card.featured.punct-card {
+    border-color: var(--success);
+    background: linear-gradient(135deg, #FFFFFF 55%, var(--success-light));
+  }
+
   .kai {
     font-family: "BiauKai", "DFKai-SB", "標楷體", "Kaiti TC", "STKaiti", "KaiTi", serif;
+  }
+
+  /* 標點符號題 */
+  .pblank {
+    display: inline-block;
+    width: 1.05em; height: 1.05em;
+    border: 1.5px solid var(--text-main);
+    vertical-align: -0.15em;
+    margin: 0 2px;
+    background: #fff;
+  }
+  .pm { background: #FDE68A; color: var(--danger); font-weight: 900; border-radius: 3px; padding: 0 1px; }
+  u.pn { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 5px; text-decoration-color: var(--secondary); }
+  .psent {
+    display: block;
+    margin-top: 10px;
+    padding: 10px 12px;
+    background: #FAFAF7;
+    border-left: 4px solid var(--border-line);
+    border-radius: 6px;
+    font-size: 0.95em;
+    line-height: 1.95;
+  }
+  .psym { font-size: 1.15em; letter-spacing: 1px; font-weight: 800; }
+  .list-grid.one-col { grid-template-columns: 1fr; }
+  .list-grid.one-col .list-opt { text-align: left; padding-left: 16px; }
+  .psym-sm { display: block; font-size: 13px; color: var(--text-muted); font-weight: 400; margin-top: 2px; }
+  .q-main-word.sentence {
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    line-height: 1.9;
+    text-align: left;
+  }
+  @media (max-width: 480px) {
+    .q-main-word.sentence { font-size: 19px; }
+    .psent { padding: 8px 10px; }
   }
 
   .exam-paper {
@@ -1303,7 +1345,7 @@
   <section id="view-home" class="view active">
     <div class="hero-card">
       <h1 class="hero-title"><span style="white-space:nowrap">把死背變直覺，</span><span style="white-space:nowrap">輕鬆攻克段考與會考！</span></h1>
-      <p class="hero-desc">收錄 <strong>226 個核心題辭</strong> 與 <strong>62 組義近成語家族</strong>。先用口訣和配對把題辭記熟，再用<strong>仿段考／會考的情境題</strong>實戰，看過兩輪就有反射記憶！</p>
+      <p class="hero-desc">收錄 <strong>226 個核心題辭</strong>、<strong>62 組義近成語家族</strong>，加上 <strong>15 種標點符號</strong>。先用口訣和配對把題辭記熟，再用<strong>仿段考／會考的情境題</strong>實戰，看過兩輪就有反射記憶！</p>
       <div class="dashboard-strip">
         <div class="dash-box">
           <div class="num" id="dash-answered">0</div>
@@ -1333,6 +1375,18 @@
         </div>
         <div class="mode-footer">
           <span id="exam-coverage">已練過 0 / 226 個題辭</span>
+          <span>開始作答 →</span>
+        </div>
+      </div>
+
+      <div class="mode-card featured punct-card" onclick="startPunct()">
+        <div>
+          <span class="mode-tag tag-green">🆕 新範圍 • 15 種標點符號</span>
+          <h2>標點符號特訓</h2>
+          <p>只考課本〈標點符號〉三頁的例句和「註」：□ 裡填符號、用法辨識、哪句用錯、依序填入（含會考原題）、書名號《》〈〉、夾注號 vs 破折號。</p>
+        </div>
+        <div class="mode-footer">
+          <span id="punct-coverage">已練過 0 / 51 個課本例句</span>
           <span>開始作答 →</span>
         </div>
       </div>
@@ -1431,7 +1485,7 @@
   <section id="view-exam" class="view">
     <div class="quiz-topbar">
       <button class="icon-btn" onclick="goHome()">← 離開</button>
-      <strong class="mode-label">📝 會考情境題</strong>
+      <strong class="mode-label" id="exam-mode-label">📝 會考情境題</strong>
       <span class="combo-badge" id="exam-combo">🔥 0 連擊</span>
     </div>
 
@@ -1487,7 +1541,7 @@
 
     <div class="tabs">
       <button class="tab-btn active" id="tab-mistakes" onclick="switchNotebookTab('mistakes')">🚑 錯題 (<span id="tab-m-count">0</span>)</button>
-      <button class="tab-btn" id="tab-dict" onclick="switchNotebookTab('dict')">📖 搜尋圖鑑 (288)</button>
+      <button class="tab-btn" id="tab-dict" onclick="switchNotebookTab('dict')">📖 搜尋圖鑑 (303)</button>
     </div>
 
     <!-- 錯題分頁 -->
@@ -1503,9 +1557,10 @@
     <div id="pane-dict" style="display:none;">
       <input type="search" class="search-box" id="dict-search" placeholder="🔍 輸入關鍵字秒查（例：椿、萱、杏、結婚）" oninput="renderDict()">
       <div class="filter-pills">
-        <button class="f-pill active" onclick="setDictFilter('all', this)">全部 (288)</button>
+        <button class="f-pill active" onclick="setDictFilter('all', this)">全部 (303)</button>
         <button class="f-pill" onclick="setDictFilter('tici', this)">題辭 (226)</button>
         <button class="f-pill" onclick="setDictFilter('idiom', this)">義近成語 (62組)</button>
+        <button class="f-pill" onclick="setDictFilter('punct', this)">標點符號 (15)</button>
       </div>
       <div class="dict-list" id="dict-list"></div>
     </div>
@@ -1737,7 +1792,8 @@ let appState = {
   answered: 0,   // 累計作答題數（所有玩法）
   correct: 0,    // 累計答對題數
   seenWords: {}, // 情境題出現過的題辭次數
-  seenCats: {}   // 情境題出現過的場合次數
+  seenCats: {},  // 情境題出現過的場合次數
+  seenPunct: {}  // 標點題練過的例句次數
 };
 
 function loadState() {
@@ -1752,6 +1808,7 @@ function loadState() {
       appState.correct = parsed.correct || 0;
       appState.seenWords = parsed.seenWords || {};
       appState.seenCats = parsed.seenCats || {};
+      appState.seenPunct = parsed.seenPunct || {};
     }
     if (localStorage.getItem(STORAGE_KEY + '_sound') === '0') {
       soundEnabled = false;
@@ -1781,6 +1838,8 @@ function updateDashboard() {
   document.getElementById('tab-m-count').textContent = appState.mistakes.length;
   const seen = ALL_TICI.filter(t => appState.seenWords[t.word]).length;
   document.getElementById('exam-coverage').textContent = `已練過 ${seen} / ${ALL_TICI.length} 個題辭`;
+  const pAll = [...PUNCT_ITEMS, ...ZHUAN_ITEMS];
+  document.getElementById('punct-coverage').textContent = `已練過 ${pAll.filter(x => appState.seenPunct[x.id]).length} / ${pAll.length} 個課本例句`;
 }
 
 // 每答一題記一次（答對／答錯／時間到都算）
@@ -1966,6 +2025,7 @@ function startMistakeTraining() {
       if (found) return buildTiciQuestion(found);
       return null;
     }
+    if (m.type === 'punct') return buildPunctReview(m);
     const foundIdiom = IDIOM_GROUPS.find(g => "idiom_" + g.id === m.id);
     if (foundIdiom) return buildIdiomQuestion(foundIdiom, '🚑 錯題急救！選出正確意思');
     return null;
@@ -1989,7 +2049,14 @@ function renderQuestion() {
   const q = quizQueue[quizIndex];
   document.getElementById('q-progress').textContent = `第 ${quizIndex + 1} / ${quizQueue.length} 題`;
   document.getElementById('q-prompt').textContent = q.promptLabel;
-  document.getElementById('q-word').textContent = q.word;
+  const wEl = document.getElementById('q-word');
+  if (q.type === 'punct') {
+    wEl.innerHTML = q.wordHtml || esc(q.word);
+    wEl.classList.add('sentence');
+  } else {
+    wEl.textContent = q.word;
+    wEl.classList.remove('sentence');
+  }
   document.getElementById('quiz-combo').textContent = `🔥 ${currentCombo} 連擊`;
 
   const mBox = document.getElementById('q-mnemonic');
@@ -2122,6 +2189,7 @@ function showResultModal() {
     closeModal();
     if (currentQuizMode === 'boss') startBossMode();
     else if (currentQuizMode === 'exam') startExam();
+    else if (currentQuizMode === 'punct') startPunct();
     else if (currentQuizMode === 'mistake') {
       if (appState.mistakes.length > 0) startMistakeTraining();
       else goHome();
@@ -2364,9 +2432,33 @@ function renderDict() {
     });
   }
 
+  if (dictFilter === 'all' || dictFilter === 'punct') {
+    PUNCT_MARKS.forEach(p => {
+      const exs = PUNCT_ITEMS.filter(x => x.m === p.m);
+      const hay = [p.m, p.sym, p.desc, ...p.uses, ...(p.notes || []), ...exs.map(x => x.s)].join(' ');
+      if (!kw || hay.includes(kw)) {
+        const useRows = p.uses.map((u, i) => {
+          const ex = exs.find(x => x.u === i);
+          const zh = p.m === '專名號' ? ZHUAN_ITEMS.find(x => x.u === i) : null;
+          const exHtml = ex ? pFill(ex.s, ex.a, 'hl') : zh ? esc(zh.s).replace(zh.w, `<u class="pn">${zh.w}</u>`) : '';
+          return `<div>${i + 1}. ${u}${exHtml ? `<div class="kai" style="margin:2px 0 4px 14px;">${exHtml}</div>` : ''}</div>`;
+        }).join('');
+        results.push(`
+          <div class="dict-item">
+            <div class="dict-item-head">
+              <span class="dict-word">${p.m}　${p.sym}</span>
+              <span class="dict-cat" style="background:var(--success-light); color:var(--success);">標點 • ${p.desc}</span>
+            </div>
+            <div class="dict-body">${useRows}${(p.notes || []).map(n => `<div style="color:var(--danger);">註：${n}</div>`).join('')}</div>
+          </div>
+        `);
+      }
+    });
+  }
+
   list.innerHTML = results.length
     ? results.join('')
-    : `<div class="empty-state">找不到包含「${esc(kw)}」的題辭或成語，換個字試試看吧！</div>`;
+    : `<div class="empty-state">找不到包含「${esc(kw)}」的題辭、成語或標點，換個字試試看吧！</div>`;
 }
 
 // ==========================================
@@ -2754,6 +2846,7 @@ function startExam() {
   quizIndex = 0;
   currentCombo = 0;
   quizCorrectCount = 0;
+  document.getElementById('exam-mode-label').textContent = '📝 會考情境題';
   switchView('view-exam');
   renderExam();
 }
@@ -2782,6 +2875,12 @@ function renderExam() {
           <td class="k">(${LETTERS[i]})</td><td class="unit">${o.label}</td><td>${o.html}</td>
         </tr>`).join('')}</tbody></table>`;
   } else if (q.kind === 'sent') {
+    box.innerHTML = `<div class="sent-list">${q.opts.map((o, i) => `
+      <button class="sent-opt kai" data-i="${i}" onclick="answerExam(${i})"><b class="k">(${LETTERS[i]})</b><span>${o.html}</span></button>`).join('')}</div>`;
+  } else if (q.kind === 'plist') {
+    box.innerHTML = `<div class="list-grid${q.wide ? ' one-col' : ''}">${q.opts.map((o, i) => `
+      <button class="list-opt kai" data-i="${i}" onclick="answerExam(${i})"><b>(${LETTERS[i]})</b> ${o.html}</button>`).join('')}</div>`;
+  } else if (q.kind === 'psent') {
     box.innerHTML = `<div class="sent-list">${q.opts.map((o, i) => `
       <button class="sent-opt kai" data-i="${i}" onclick="answerExam(${i})"><b class="k">(${LETTERS[i]})</b><span>${o.html}</span></button>`).join('')}</div>`;
   } else if (q.kind === 'chat') {
@@ -2830,15 +2929,18 @@ function answerExam(i) {
     else if (k === i) el.classList.add('wrong');
   });
 
-  // 記錄練過的題辭與場合（下次優先出沒練過的）
-  q.opts.forEach(o => {
-    appState.seenWords[o.tici.word] = (appState.seenWords[o.tici.word] || 0) + 1;
-    appState.seenCats[o.occ] = (appState.seenCats[o.occ] || 0) + 1;
-  });
-
-  const explain = document.getElementById('exam-explain');
-  explain.innerHTML = '<div class="ex-title">📖 逐項解析</div>' + q.opts.map((o, k) => explainLine(q, o, k)).join('');
-  explain.classList.add('show');
+  if (q.punct) {
+    punctAfterAnswer(q, i, ok);
+  } else {
+    // 記錄練過的題辭與場合（下次優先出沒練過的）
+    q.opts.forEach(o => {
+      appState.seenWords[o.tici.word] = (appState.seenWords[o.tici.word] || 0) + 1;
+      appState.seenCats[o.occ] = (appState.seenCats[o.occ] || 0) + 1;
+    });
+    const explain = document.getElementById('exam-explain');
+    explain.innerHTML = '<div class="ex-title">📖 逐項解析</div>' + q.opts.map((o, k) => explainLine(q, o, k)).join('');
+    explain.classList.add('show');
+  }
 
   const title = document.getElementById('exam-fb-title');
   if (ok) {
@@ -2856,14 +2958,14 @@ function answerExam(i) {
     currentCombo = 0;
     sfxWrong();
     saveState();
-    // 選錯的那個、和正解那個都收進錯題本
-    [q.opts[i], q.opts[q.answer]].forEach(o => {
+    // 選錯的那個、和正解那個都收進錯題本（標點題在 punctAfterAnswer 收）
+    if (!q.punct) [q.opts[i], q.opts[q.answer]].forEach(o => {
       const t = o.tici;
       recordMistake({ id: t.id, type: 'tici', word: t.word, answer: t.cat, tip: t.tip });
     });
     title.textContent = `😅 答案是 (${LETTERS[q.answer]})`;
     title.style.color = 'var(--danger)';
-    document.getElementById('exam-fb-sub').textContent = '相關題辭已收進「錯題急救包」';
+    document.getElementById('exam-fb-sub').textContent = q.punct ? '這題的重點已收進「錯題急救包」' : '相關題辭已收進「錯題急救包」';
   }
   document.getElementById('exam-combo').textContent = `🔥 ${currentCombo} 連擊`;
   document.getElementById('exam-next').textContent = quizIndex + 1 >= quizQueue.length ? '看結果 🏁' : '下一題 →';
@@ -2878,6 +2980,406 @@ function nextExam() {
   } else {
     renderExam();
   }
+}
+
+// ==========================================
+// 9. 標點符號（2026-12-05）
+//    ⛔ 題庫＝課本〈主題1 標點符號〉三頁的說明、用法、例句、註＋康霸子開講＋一題會考原題。
+//    不准自己加課外例句或課外規則；可以變的只有「題型」（填空、用法、正誤、依序、規則）。
+// ==========================================
+const PUNCT_MARKS = [
+  { m: '句號', sym: '。', desc: '用於意思已完足的句末，不用於疑問句、感嘆句', uses: ['單句之末', '複句之末'] },
+  { m: '逗號', sym: '，', desc: '標明句子裡該停頓、分開的符號，用在語意未完、語氣未結束時', uses: ['隔開複句內各分句', '標示語氣的停頓'] },
+  { m: '頓號', sym: '、', desc: '標明語氣停頓最短暫的符號', uses: ['並列連用的詞、語之間', '條列次序的文字後'] },
+  { m: '分號', sym: '；', desc: '分開複句中平列句子的符號，用於各組平列的句子之間', uses: ['各組平列的句子之間'] },
+  { m: '冒號', sym: '：', desc: '總起下文的符號；也是舉例說明上文的符號', uses: ['列舉人、事、物', '提出引語', '書信稱呼之後', '標題', '舉例說明上文'] },
+  { m: '問號', sym: '？', desc: '用於疑問句之後；也標示歷史人物生死或事件始末之時間不詳', uses: ['懷疑', '發問', '反問', '人物生死或事件始末時間不詳'] },
+  { m: '驚嘆號', sym: '！', desc: '標明感嘆語氣及加重語氣', uses: ['獨立使用的嘆詞之後', '感嘆句之後', '命令句之後', '強烈的祈使句之後', '強烈的反詰疑問句之後', '加重語氣的陳述句之後'] },
+  { m: '引號', sym: '「」或『』', desc: '標示說話、引語、特別指稱或強調的詞語', uses: ['說話', '引語', '特別指稱的詞語', '特別強調的詞語'],
+    notes: ['引用中又要引用，則使用雙引號『』。', '引語句尾的標點標在下引號前；但引語當作全句結構的一部分時，下引號前通常不加標點符號。', '標示特別指稱與特別強調的詞語，下引號前不加標點符號。'] },
+  { m: '夾注號', sym: '（ ）或 —— ——', desc: '標示行文中需要注釋或補充說明的符號', uses: ['純屬注釋上文，多用（ ）', '補充說明，使上下文氣可以連貫，多用—— ——'],
+    notes: ['前半不能在一行之末，後半不能在一行之首。', '書寫時「—— ——」上下各占兩格。', '和破折號的分辨：夾注號的補充說明純為注釋、不屬正文，說明後文氣可以連貫。'] },
+  { m: '破折號', sym: '——', desc: '標明語意轉變、聲音延續，或在行文中補充說明的符號', uses: ['語意轉變', '聲音延續', '行文中補充說明某詞語，說明後文氣需要停頓'],
+    notes: ['書寫時占兩格。', '和夾注號的分辨：破折號的補充說明是正文的一部分，說明後文氣需要停頓。'] },
+  { m: '刪節號', sym: '……', desc: '表示有所刪簡省略，或表示語句斷斷續續的符號', uses: ['節略原文', '語句未完、意思未盡', '表示語句斷斷續續'],
+    notes: ['書寫時占兩格，每格寫三點。'] },
+  { m: '書名號', sym: '甲式﹏﹏ 或 乙式《》〈〉', desc: '標示書名、篇名、歌曲名、影劇名、文件名、字畫名等', uses: ['書名', '篇名', '書名與篇名並舉', '歌曲名', '詞牌、曲牌名', '影劇名', '報紙、雜誌、電子報名', '圖表名', '文件名', '字畫名'],
+    notes: ['甲式（波浪線）書寫時，直行標在書名左邊，橫行標在書名之下。', '乙式前半不能在一行之末，後半不能在一行之首。', '課本例子：《楊喚全集》〈我所知道的康橋〉《史記·孔子世家》〈光年之外〉〈天淨沙〉《黑白大廚》《國語日報》《臺中市地圖》《民法》〈清明上河圖〉'] },
+  { m: '專名號', sym: '＿＿（直線）', desc: '標明人名、族名、國名、地名、機構名等專有名詞', uses: ['人名、族名、地名', '國名、機構名', '建築名、時代名'],
+    notes: ['直行標在專名左邊，橫行標在專名之下。'] },
+  { m: '間隔號', sym: '·', desc: '用在書名號乙式中區隔書名與篇章、套書與單本；也用於原住民命名習慣之間隔，或翻譯外國人的名字與姓氏之間', uses: ['區隔書名與篇章卷名', '區隔套書與單本書名', '原住民命名、外國人名字與姓氏之間'] },
+  { m: '連接號', sym: '— 或 ～', desc: '連接時空的起止或數量的多寡', uses: ['時空起止', '數量多寡'] },
+];
+const PM = name => PUNCT_MARKS.find(x => x.m === name);
+
+// 填空例句（全部是課本例句；□ 是要填的位置，成對符號用「左|右」）
+// no＝這個位置「一定錯」的符號（可能有爭議的，例如逗號 vs 驚嘆號，一律不放進來）
+const PUNCT_ITEMS = [
+  { id: 'p1', m: '句號', u: 0, s: '請幫我買一份報紙□', a: '。', no: ['、', '；', '：', '，'] },
+  { id: 'p2', m: '句號', u: 1, s: '這種謙抑，這種不居功，科學史中是少見的□', a: '。', no: ['、', '；', '：', '，'] },
+  { id: 'p3', m: '逗號', u: 0, s: '請陶冶我的兒子□使他的心地純潔，目標高超。', a: '，', no: ['、', '：', '；', '。'] },
+  { id: 'p4', m: '逗號', u: 1, s: '休息□是為了走更長遠的路。', a: '，', no: ['、', '；', '。', '？'] },
+  { id: 'p5', m: '頓號', u: 0, s: '所謂的暑假，也幾乎是冰棒□冰水或刨冰的代名詞。', a: '、', no: ['；', '：', '。', '？'] },
+  { id: 'p6', m: '頓號', u: 1, s: '「青年守則」的條文如下：一□忠勇為愛國之本。二、孝順為齊家之本。', a: '、', no: ['；', '。', '？', '——'] },
+  { id: 'p7', m: '分號', u: 0, s: '燕子去了，有再來的時候□楊柳枯了，有再青的時候；桃花謝了，有再開的時候。', a: '；', no: ['、', '：', '？', '……'] },
+  { id: 'p8', m: '冒號', u: 0, s: '臺灣平地最常見的三種鳥類□白頭翁、綠繡眼、麻雀，被人們慣稱為「城市三俠」。', a: '：', no: ['、', '；', '？', '！'] },
+  { id: 'p9', m: '冒號', u: 1, s: '俗諺說□「病從口入，禍從口出。」', a: '：', no: ['、', '；', '。', '？'] },
+  { id: 'p10', m: '冒號', u: 2, s: '親愛的女兒□忙碌的日子總是過得特別快，一轉眼你就要從國中畢業了。', a: '：', no: ['、', '；', '？', '……'] },
+  { id: 'p11', m: '冒號', u: 3, s: '孔門四科□德行、言語、政事、文學。', a: '：', no: ['、', '；', '？', '！'] },
+  { id: 'p12', m: '冒號', u: 4, s: '這家店販賣的東西非常多元，例如□服飾、玩具、食品等。', a: '：', no: ['、', '；', '。', '？'] },
+  { id: 'p13', m: '問號', u: 0, s: '那麼用功的學生，會考不上學校□', a: '？', no: ['、', '；', '：', '，'] },
+  { id: 'p14', m: '問號', u: 1, s: '先生，請問您從哪裡來□', a: '？', no: ['、', '；', '：', '，'] },
+  { id: 'p15', m: '問號', u: 2, s: '冬天來了，春天還會遠嗎□', a: '？', no: ['、', '；', '：', '，'] },
+  { id: 'p16', m: '問號', u: 3, s: '張岱（西元一五九七～□），字宗子，一字石公，號陶庵。', a: '？', no: ['、', '；', '！', '。'], why: '卒年不詳，用問號標示' },
+  { id: 'p17', m: '驚嘆號', u: 0, s: '喂□你是誰？', a: '！', no: ['、', '；', '：', '？'] },
+  { id: 'p18', m: '驚嘆號', u: 1, s: '美麗的夏夜呀□', a: '！', no: ['、', '；', '：', '，'] },
+  { id: 'p19', m: '驚嘆號', u: 2, s: '今天，我就要你作主□', a: '！', no: ['、', '；', '：', '，'] },
+  { id: 'p20', m: '驚嘆號', u: 3, s: '求求您放了我吧□', a: '！', no: ['、', '；', '：', '，'] },
+  { id: 'p21', m: '驚嘆號', u: 4, s: '事情已經這麼嚴重了，你還不肯罷休□', a: '！', no: ['、', '；', '：', '，'], why: '強烈的反詰疑問句，用驚嘆號' },
+  { id: 'p22', m: '驚嘆號', u: 5, s: '嗟哉斯徒輩，其心不如禽□', a: '！', no: ['、', '；', '：', '，'] },
+  { id: 'p23', m: '引號', u: 0, s: '我說：□早安。□他也笑著回答：「早安。」', a: '「|」', no: ['（|）', '《|》', '〈|〉'] },
+  { id: 'p24', m: '引號', u: 1, s: '陸放翁有一聯詩句：□傳呼快馬迎新月，卻上輕輿趁晚涼。□', a: '「|」', no: ['（|）', '《|》', '〈|〉'] },
+  { id: 'p25', m: '引號', u: 1, s: '所謂忠恕，也就是□盡己之心，推己及人□的意思。', a: '「|」', no: ['（|）', '《|》', '〈|〉'],
+    bad: '所謂忠恕，也就是「盡己之心，推己及人。」的意思。', why: '引語當作全句結構的一部分時，下引號前通常不加標點符號' },
+  { id: 'p26', m: '引號', u: 2, s: '□奼紫嫣紅□是形容花開得鮮豔嬌美。', a: '「|」', no: ['（|）', '《|》', '〈|〉'],
+    bad: '「奼紫嫣紅。」是形容花開得鮮豔嬌美。', why: '特別指稱的詞語，下引號前不加標點符號' },
+  { id: 'p27', m: '引號', u: 3, s: '你的□好意□，實在讓我不敢領教。', a: '「|」', no: ['（|）', '《|》', '〈|〉'],
+    bad: '你的「好意，」實在讓我不敢領教。', why: '特別強調的詞語，下引號前不加標點符號' },
+  { id: 'p28', m: '引號', u: 1, s: '老師說：「你們要記住 國父說的□青年要立志做大事，不要立志做大官□這句話。」', a: '『|』', no: ['「|」', '（|）', '《|》'],
+    why: '引用中又要引用，裡面那層用雙引號『』', wn: { '「|」': '外面已經有「」了，裡面再引用要改用雙引號『』' } },
+  { id: 'p29', m: '夾注號', u: 0, s: '周敦頤，字茂叔，北宋道州營道□今湖南省永州市道縣□人。', a: '（|）', no: ['「|」', '《|》', '〈|〉'] },
+  { id: 'p30', m: '夾注號', u: 1, s: '現代社會生活步調快速，平常上班上學的日子能一家人□不必是大家庭□在一張乾乾淨淨的餐桌上用早餐，已經近乎神話了。', a: '——|——', no: ['「|」', '《|》', '〈|〉'] },
+  { id: 'p31', m: '夾注號', u: 1, s: '元宵節□亦稱上元節、燈節□除了提燈籠、賞花燈外，吃湯圓也是重要習俗之一。', a: '——|——', no: ['「|」', '《|》', '〈|〉'],
+    why: '「亦稱上元節、燈節」純為注釋、不屬正文，說完文氣可以連貫，所以是夾注號' },
+  { id: 'p32', m: '破折號', u: 0, s: '我實在不贊成這次的提案□也罷，那就依照你們的意思吧！', a: '——', no: ['、', '：', '？', '；'] },
+  { id: 'p33', m: '破折號', u: 1, s: '嗚□嗚——，空襲警報又響起來了。', a: '——', no: ['、', '；', '：', '？'] },
+  { id: 'p34', m: '破折號', u: 2, s: '當兵的時候，我在陸光國劇隊遇見了生平最嚴酷的師父，人人口中的周瘋子□周正榮師父。', a: '——', no: ['、', '；', '？', '！'] },
+  { id: 'p35', m: '破折號', u: 2, s: '漢武帝時，掌管音樂的衙署□樂府，負責搜集民間歌謠來配樂演唱。', a: '——', no: ['、', '；', '？', '！'],
+    why: '「樂府」是正文的一部分，說完文氣需要停頓，所以用破折號' },
+  { id: 'p36', m: '刪節號', u: 0, s: '「白日依山盡□」這首唐詩，幾乎每個中國人都能琅琅上口。', a: '……', no: ['、', '；', '：', '？'] },
+  { id: 'p37', m: '刪節號', u: 1, s: '高中背的書包、穿的制服、一疊疊相本、不忍棄置的舊衣□，在這空間裡完好的存在著。', a: '……', no: ['、', '；', '：', '？'] },
+  { id: 'p38', m: '刪節號', u: 2, s: '他上氣不接下氣的說：「我□我……是什麼樣的……的人，怎麼可……可能……做出這……這……這種事呢？」', a: '……', no: ['、', '；', '：', '？'] },
+  { id: 'p39', m: '間隔號', u: 2, s: '瓦歷斯□諾幹，泰雅族人。', a: '·', no: ['、', '；', '：', '——'] },
+  { id: 'p40', m: '間隔號', u: 2, s: '文森□梵谷', a: '·', no: ['、', '；', '：', '……'] },
+  { id: 'p41', m: '間隔號', u: 0, s: '《論語□學而》', a: '·', no: ['、', '；', '：', '，'] },
+  { id: 'p42', m: '間隔號', u: 1, s: '《金庸作品集□笑傲江湖》', a: '·', no: ['、', '；', '：', '，'] },
+  { id: 'p43', m: '間隔號', u: 0, s: '《史記□孔子世家》', a: '·', no: ['、', '；', '：', '，'] },
+  { id: 'p44', m: '連接號', u: 0, s: '朱自清享年五十一歲（西元1898□1948年）', a: '～', no: ['、', '；', '：', '……'], why: '連接號寫「—」或「～」都可以' },
+  { id: 'p45', m: '連接號', u: 1, s: '考試範圍是課本第18□38頁', a: '～', no: ['、', '；', '：', '……'], why: '連接號寫「—」或「～」都可以' },
+];
+
+// 專名號例句（課本：瓦歷斯·諾幹／泰雅族、美國 愛荷華大學、澎湖跨海大橋／民國）
+const ZHUAN_ITEMS = [
+  { id: 'z1', m: '專名號', u: 0, s: '瓦歷斯·諾幹，泰雅族人。', w: '瓦歷斯·諾幹' },
+  { id: 'z2', m: '專名號', u: 0, s: '瓦歷斯·諾幹，泰雅族人。', w: '泰雅族' },
+  { id: 'z3', m: '專名號', u: 1, s: '美國愛荷華大學', w: '美國' },
+  { id: 'z4', m: '專名號', u: 1, s: '美國愛荷華大學', w: '愛荷華大學' },
+  { id: 'z5', m: '專名號', u: 2, s: '澎湖跨海大橋開通於民國五十九年。', w: '澎湖跨海大橋' },
+  { id: 'z6', m: '專名號', u: 2, s: '澎湖跨海大橋開通於民國五十九年。', w: '民國' },
+];
+
+// 書名號乙式：課本 10 個例子（《》或〈〉照課本）
+const TITLE_ITEMS = [
+  ['書名', '楊喚全集', '《|》'], ['篇名', '我所知道的康橋', '〈|〉'], ['書名與篇名並舉', '史記·孔子世家', '《|》'],
+  ['歌曲名', '光年之外', '〈|〉'], ['詞牌、曲牌名', '天淨沙', '〈|〉'], ['影劇名', '黑白大廚', '《|》'],
+  ['報紙、雜誌、電子報名', '國語日報', '《|》'], ['圖表名', '臺中市地圖', '《|》'], ['文件名', '民法', '《|》'], ['字畫名', '清明上河圖', '〈|〉'],
+].map(([cat, t, br], i) => ({ id: 't' + i, cat, t, br }));
+
+// 規則敘述（課本的「註」＋康霸子開講；f＝把它講錯的版本）
+const PUNCT_RULES = [
+  { m: '書名號', t: '書名號甲式（波浪線）：直行標在書名左邊，橫行標在書名之下。', f: '書名號甲式（波浪線）：直行標在書名右邊，橫行標在書名之上。' },
+  { m: '書名號', t: '書名號乙式《》〈〉：前半不能在一行之末，後半不能在一行之首。', f: '書名號乙式《》〈〉：前半不能在一行之首，後半不能在一行之末。' },
+  { m: '書名號', t: '歌曲名、篇名用〈〉，例如〈光年之外〉、〈我所知道的康橋〉。', f: '歌曲名、篇名用《》，例如《光年之外》、《我所知道的康橋》。' },
+  { m: '書名號', t: '影劇名、報紙名用《》，例如《黑白大廚》、《國語日報》。', f: '影劇名、報紙名用〈〉，例如〈黑白大廚〉、〈國語日報〉。' },
+  { m: '專名號', t: '專名號（直線）：直行標在專名左邊，橫行標在專名之下。', f: '專名號（直線）：直行標在專名右邊，橫行標在專名之上。' },
+  { m: '夾注號', t: '夾注號的「—— ——」書寫時上下各占兩格。', f: '夾注號的「—— ——」書寫時上下各占一格。' },
+  { m: '夾注號', t: '夾注號的補充說明純為注釋、不屬正文，說明後文氣可以連貫。', f: '夾注號的補充說明是正文的一部分，說明後文氣需要停頓。' },
+  { m: '破折號', t: '破折號「——」書寫時占兩格。', f: '破折號「——」書寫時只占一格。' },
+  { m: '破折號', t: '破折號的補充說明是正文的一部分，說明後文氣需要停頓。', f: '破折號的補充說明純為注釋、不屬正文，說明後文氣可以連貫。' },
+  { m: '刪節號', t: '刪節號「……」書寫時占兩格，每格寫三點。', f: '刪節號「……」書寫時占一格，一格寫六點。' },
+  { m: '引號', t: '引用中又要引用時，裡面那層要改用雙引號『』。', f: '引用中又要引用時，裡面那層仍然用單引號「」。' },
+  { m: '引號', t: '引語當作全句結構的一部分時，下引號前通常不加標點符號。', f: '引語當作全句結構的一部分時，下引號前一定要加句號。' },
+  { m: '引號', t: '標示特別指稱或特別強調的詞語，下引號前不加標點符號。', f: '標示特別指稱或特別強調的詞語，下引號前要加逗號。' },
+  { m: '句號', t: '句號用於意思已完足的句末，不用於疑問句、感嘆句。', f: '疑問句、感嘆句的句末，也可以用句號。' },
+  { m: '頓號', t: '頓號是標明語氣停頓最短暫的符號。', f: '逗號是標明語氣停頓最短暫的符號。' },
+  { m: '分號', t: '分號用於複句中各組平列的句子之間。', f: '分號用於並列連用的詞、語之間。' },
+  { m: '冒號', t: '冒號是總起下文的符號，也可以用在「例如」後面舉例說明上文。', f: '冒號只能總起下文，不能用來舉例說明上文。' },
+  { m: '問號', t: '問號可標示歷史人物生死時間不詳，例如：張岱（西元一五九七～？）。', f: '歷史人物生死時間不詳，要用刪節號標示，例如：張岱（西元一五九七～……）。' },
+  { m: '驚嘆號', t: '強烈的反詰疑問句之後可以用驚嘆號，例如：你還不肯罷休！', f: '反詰疑問句之後一定要用問號，不能用驚嘆號。' },
+  { m: '間隔號', t: '翻譯外國人的名字與姓氏之間用間隔號，例如：文森·梵谷。', f: '翻譯外國人的名字與姓氏之間用頓號，例如：文森、梵谷。' },
+  { m: '連接號', t: '連接號可以寫成「—」或「～」，例如：課本第18～38頁。', f: '連接號只能寫成「～」，不能寫成「—」。' },
+].map((r, i) => ({ ...r, id: 'r' + i }));
+
+// 會考原題（照抄，不改）
+const PUNCT_EXAM = {
+  id: 'exam1',
+  s: '人類的行為一直在改變□每種情況、每個瞬間、每一秒的行為都不同。如果每天都能進步1%，持續一年，最後你會進步37倍□相反地，若是每天退步1%，持續一年，到頭來你會弱化到趨近於零□習慣就是「自我改善」這件事的複利。隨便挑一天來看，習慣的效應似乎很小，但幾個月□幾年下來，它們就可能造成極巨大的影響。',
+  opts: [['；', '。', '。', '，'], ['——', '。', '；', '，'], ['：', '；', '——', '、'], ['——', '；', '。', '、']],
+  answer: 3,
+  ex: ['①「——」：後面「每種情況、每個瞬間、每一秒的行為都不同」在補充說明「一直在改變」（破折號・補充說明）',
+    '②「；」：「每天進步1%……」和「每天退步1%……」是兩組平列（相對）的句子（分號）',
+    '③「。」：意思已經完足，下一句換新的意思（句號）',
+    '④「、」：「幾個月」「幾年」是並列連用的詞（頓號）',
+    '解題捷徑：先看第④格只能用頓號，剩 (C)(D)；再看第③格「趨近於零」意思已完足要用句號，答案 (D)'],
+};
+
+// 每個符號「什麼時候才用」（解析錯的選項用）
+const PUNCT_NOTE = {
+  '。': '句號：意思已完足的句末才用', '，': '逗號：語意未完、語氣未結束的停頓', '、': '頓號：並列的詞語之間、條列次序之後',
+  '；': '分號：各組平列的句子之間', '：': '冒號：總起下文（列舉、引語、書信稱呼、標題）或「例如」後面',
+  '？': '問號：疑問句（懷疑、發問、反問）之後', '！': '驚嘆號：感嘆語氣或加重語氣', '——': '破折號：語意轉變、聲音延續、補充說明',
+  '……': '刪節號：省略原文、話沒說完、斷斷續續', '·': '間隔號：書名與篇名之間、原住民／外國人名字之間', '～': '連接號：時間、數量的起止',
+  '「|」': '引號：說話、引語、特別指稱或強調', '『|』': '雙引號：引號裡面再引用時才用', '（|）': '夾注號（ ）：純屬注釋上文',
+  '——|——': '夾注號—— ——：補充說明，說完文氣可以連貫', '《|》': '書名號《》：書名、影劇、報紙雜誌、圖表、文件', '〈|〉': '書名號〈〉：篇名、歌曲、詞牌曲牌、字畫',
+};
+const PUNCT_CONFUSE = {
+  '句號': ['逗號'], '逗號': ['頓號', '句號'], '頓號': ['逗號'], '冒號': ['引號'], '引號': ['冒號'], '問號': ['驚嘆號'], '驚嘆號': ['問號'],
+  '夾注號': ['破折號'], '破折號': ['夾注號', '刪節號'], '刪節號': ['破折號'], '間隔號': ['頓號'], '連接號': ['破折號'], '專名號': ['書名號'], '書名號': ['專名號'],
+};
+const CIRCLED = ['①', '②', '③', '④'];
+
+const pLabel = a => a.replace('|', '　');
+const useLabel = it => `${it.m}・${PM(it.m).uses[it.u]}`;
+const plain = h => h.replace(/<[^>]+>/g, '');
+// 把 □ 依序換成符號；mode: 'blank' 留空格框、'hl' 標色、'plain' 直接填
+function pFill(s, a, mode) {
+  if (mode === 'blank') return s.replace(/□/g, '<span class="pblank"></span>');
+  const parts = a.split('|');
+  let k = 0;
+  return s.replace(/□/g, () => {
+    const x = parts[Math.min(k++, parts.length - 1)];
+    return mode === 'hl' ? `<span class="pm">${x}</span>` : x;
+  });
+}
+const pBlankCount = s => (s.match(/□/g) || []).length;
+
+let roundPunct = {};
+const seenP = id => (appState.seenPunct[id] || 0) + (roundPunct[id] || 0) * 3;
+function takeP(list, n, keyFn) {
+  const out = pickDistinct(leastSeen(list, x => seenP(x.id)), n, keyFn ? [keyFn] : [x => x.id]);
+  out.forEach(x => { roundPunct[x.id] = (roundPunct[x.id] || 0) + 1; });
+  return out;
+}
+function recItem(it) {
+  const word = it.w ? `「${it.w}」加專名號` : plain(pFill(it.s, it.a, 'plain'));
+  const tip = it.w ? `${it.w}：${PM(it.m).uses[it.u]}` : `用「${pLabel(it.a)}」→ ${useLabel(it)}${it.why ? '（' + it.why + '）' : ''}`;
+  return { id: 'punct_' + it.id, type: 'punct', word: word.length > 30 ? word.slice(0, 30) + '…' : word, answer: useLabel(it), tip };
+}
+const ok$ = '<span class="ex-ok">✓</span>';
+const ng$ = '<span class="ex-ng">✗</span>';
+
+// 題型 1：□ 裡填哪個符號
+function genPFill() {
+  const it = takeP(PUNCT_ITEMS, 1)[0];
+  const marks = shuffle([it.a, ...shuffle(it.no).slice(0, 3)]);
+  const opts = marks.map(x => ({ html: `<span class="psym">${pLabel(x)}</span>`, sym: x }));
+  return {
+    punct: true, kind: 'plist', kindLabel: '標點填空', ids: [it.id], rec: [recItem(it)],
+    answer: marks.indexOf(it.a), opts,
+    stem: `下列句子中的 <span class="pblank"></span>，填入哪一個標點符號${askText(true, '最恰當', '')}？<span class="psent">${pFill(it.s, '', 'blank')}</span>`,
+    explain: opts.map((o, k) => o.sym === it.a
+      ? `${ok$} (${LETTERS[k]}) 「${pLabel(o.sym)}」${useLabel(it)}${it.why ? '：' + it.why : ''}。<br>完整句子：${pFill(it.s, it.a, 'hl')}`
+      : `${ng$} (${LETTERS[k]}) 「${pLabel(o.sym)}」${(it.wn && it.wn[o.sym]) || PUNCT_NOTE[o.sym] + '，這裡不適用'}。`)
+  };
+}
+
+// 題型 2：標色的符號屬於哪一種用法
+function genPUse() {
+  const pool = [...PUNCT_ITEMS.filter(x => PM(x.m).uses.length > 1), ...ZHUAN_ITEMS];
+  const it = takeP(pool, 1)[0];
+  const mk = PM(it.m);
+  const right = useLabel(it);
+  const same = shuffle(mk.uses.filter((_, i) => i !== it.u)).map(u => `${it.m}・${u}`);
+  const other = shuffle((PUNCT_CONFUSE[it.m] || []).flatMap(n => PM(n).uses.map(u => `${n}・${u}`)));
+  const labels = shuffle([right, ...[...same, ...other].slice(0, 3)]);
+  const stem = it.w
+    ? `「${esc(it.s).replace(it.w, `<u class="pn">${it.w}</u>`)}」句中加上專名號的「${it.w}」，屬於哪一類？`
+    : `下列句子中<span class="pm">標色</span>的標點符號，屬於哪一種用法？<span class="psent">${pFill(it.s, it.a, 'hl')}</span>`;
+  return {
+    punct: true, kind: 'psent', kindLabel: it.w ? '專名號分類' : '標點用法辨識', ids: [it.id], rec: [recItem(it)],
+    answer: labels.indexOf(right), opts: labels.map(l => ({ html: l })),
+    stem,
+    explain: [`${ok$} 正解：<b>${right}</b>${it.why ? '（' + it.why + '）' : ''}`,
+      ...labels.filter(l => l !== right).map(l => `${ng$} ${l}：不是這句的用法`)]
+  };
+}
+
+// 題型 3：哪一句標點用對／用錯（四句來自不同符號）
+function genPJudge() {
+  const items = takeP(PUNCT_ITEMS, 4, x => x.m);
+  const askCorrect = Math.random() < 0.4;
+  const answer = Math.floor(Math.random() * 4);
+  const opts = items.map((it, k) => {
+    const wrong = askCorrect ? k !== answer : k === answer;
+    if (!wrong) return { html: pFill(it.s, it.a, 'plain'), it, wrong: false };
+    if (it.bad && Math.random() < 0.6) return { html: it.bad, it, wrong: true, badWhy: it.why };
+    const x = pickOne(it.no);
+    return { html: pFill(it.s, x, 'plain'), it, wrong: true, used: x };
+  });
+  opts.forEach(o => { o.rec = [recItem(o.it)]; });
+  return {
+    punct: true, kind: 'psent', kindLabel: '標點正誤判斷', ids: items.map(x => x.id),
+    answer, opts,
+    stem: `下列各句標點符號的使用，${askCorrect ? '只有哪一個' : '哪一個'}${askText(askCorrect, '正確', '有誤')}？`,
+    explain: opts.map((o, k) => !o.wrong
+      ? `${ok$} (${LETTERS[k]}) 「${pLabel(o.it.a)}」用得對（${useLabel(o.it)}）。`
+      : o.badWhy
+        ? `${ng$} (${LETTERS[k]}) ${o.badWhy}，正確是：${pFill(o.it.s, o.it.a, 'hl')}`
+        : `${ng$} (${LETTERS[k]}) 「${pLabel(o.used)}」用錯了，應該用「${pLabel(o.it.a)}」（${useLabel(o.it)}）。`)
+  };
+}
+
+// 題型 4：依序填入（會考原題，或從課本例句組四句）
+function genPSeq() {
+  if (!appState.seenPunct[PUNCT_EXAM.id] || Math.random() < 0.25) {
+    roundPunct[PUNCT_EXAM.id] = 1;
+    return {
+      punct: true, kind: 'plist', wide: true, kindLabel: '會考原題・依序填入', ids: [PUNCT_EXAM.id], rec: [],
+      answer: PUNCT_EXAM.answer, opts: PUNCT_EXAM.opts.map(o => ({ html: `<span class="psym">${o.join('　')}</span>` })),
+      stem: `<span class="psent">${pFill(PUNCT_EXAM.s, '', 'blank')}</span>上文中的缺空處，依序應填入何種標點符號${askText(true, '最恰當', '')}？`,
+      explain: PUNCT_EXAM.ex.map(e => `<div>${e}</div>`)
+    };
+  }
+  const items = takeP(PUNCT_ITEMS.filter(x => !x.a.includes('|')), 4, x => x.m);
+  const right = items.map(x => x.a);
+  const seqs = [right];
+  for (let tries = 0; seqs.length < 4 && tries < 200; tries++) {
+    const pos = shuffle([0, 1, 2, 3]).slice(0, 2 + Math.floor(Math.random() * 2));
+    const cand = right.map((a, k) => pos.includes(k) ? pickOne(items[k].no) : a);
+    if (!seqs.some(s => s.join() === cand.join())) seqs.push(cand);
+  }
+  const order = shuffle(seqs);
+  return {
+    punct: true, kind: 'plist', wide: true, kindLabel: '依序填入', ids: items.map(x => x.id),
+    answer: order.indexOf(right),
+    opts: order.map(s => ({ html: `<span class="psym">${s.join('　')}</span>`, rec: items.filter((x, k) => s[k] !== x.a).map(recItem) })),
+    stem: `下列各句 <span class="pblank"></span> 中，依序應填入哪一組標點符號${askText(true, '最恰當', '')}？` +
+      items.map((x, k) => `<span class="psent">${CIRCLED[k]} ${pFill(x.s, '', 'blank')}</span>`).join(''),
+    explain: items.map((x, k) => `${CIRCLED[k]}「${x.a}」${useLabel(x)}${x.why ? '（' + x.why + '）' : ''}`)
+  };
+}
+
+// 題型 5：規則敘述（課本的「註」）
+function genPRule() {
+  const rules = takeP(PUNCT_RULES, 4, x => x.m);
+  const askCorrect = Math.random() < 0.5;
+  const answer = Math.floor(Math.random() * 4);
+  const opts = rules.map((r, k) => {
+    const isTrue = askCorrect ? k === answer : k !== answer;
+    return { html: isTrue ? r.t : r.f, r, isTrue, rec: [{ id: 'punct_' + r.id, type: 'punct', word: r.t, answer: r.m + '・規則', tip: r.t }] };
+  });
+  return {
+    punct: true, kind: 'psent', kindLabel: '書寫規則判斷', ids: rules.map(x => x.id), answer, opts,
+    stem: `關於標點符號的用法與書寫規則，下列敘述${askCorrect ? '只有哪一個' : '哪一個'}${askText(askCorrect, '正確', '錯誤')}？`,
+    explain: opts.map((o, k) => o.isTrue ? `${ok$} (${LETTERS[k]}) 正確。` : `${ng$} (${LETTERS[k]}) 錯，應該是：${o.r.t}`)
+  };
+}
+
+// 題型 6：說明 → 符號名稱
+function genPName() {
+  const mk = leastSeen(PUNCT_MARKS, x => seenP('n_' + x.m))[0];
+  roundPunct['n_' + mk.m] = (roundPunct['n_' + mk.m] || 0) + 1;
+  const near = (PUNCT_CONFUSE[mk.m] || []).map(PM);
+  const rest = shuffle(PUNCT_MARKS.filter(x => x !== mk && !near.includes(x)));
+  const pick = shuffle([mk, ...[...near, ...rest].slice(0, 3)]);
+  return {
+    punct: true, kind: 'plist', kindLabel: '符號說明', ids: ['n_' + mk.m],
+    rec: [{ id: 'punct_n_' + mk.m, type: 'punct', word: mk.desc, answer: mk.m, tip: `${mk.m}（${mk.sym}）：${mk.desc}` }],
+    answer: pick.indexOf(mk), opts: pick.map(x => ({ html: `${x.m}<small class="psym-sm">${x.sym}</small>` })),
+    stem: `課本說：「${mk.desc}」，這是哪一種標點符號？`,
+    explain: pick.map((x, k) => `${x === mk ? ok$ : ng$} (${LETTERS[k]}) ${x.m}（${x.sym}）：${x.desc}`)
+  };
+}
+
+// 題型 7：書名號用《》還是〈〉
+function genPTitle() {
+  const items = takeP(TITLE_ITEMS, 4);
+  const askCorrect = Math.random() < 0.4;
+  const answer = Math.floor(Math.random() * 4);
+  const flip = br => br === '《|》' ? '〈|〉' : '《|》';
+  const opts = items.map((x, k) => {
+    const wrong = askCorrect ? k !== answer : k === answer;
+    const br = wrong ? flip(x.br) : x.br;
+    return {
+      html: `${x.cat}：${br.replace('|', x.t)}`, x, wrong,
+      rec: [{ id: 'punct_' + x.id, type: 'punct', word: x.br.replace('|', x.t), answer: `書名號・${x.cat}`, tip: `${x.cat}用${x.br.replace('|', '')}` }]
+    };
+  });
+  return {
+    punct: true, kind: 'psent', kindLabel: '書名號《》〈〉', ids: items.map(x => x.id), answer, opts,
+    stem: `下列書名號（乙式）的使用，${askCorrect ? '只有哪一個' : '哪一個'}${askText(askCorrect, '正確', '有誤')}？`,
+    explain: opts.map((o, k) => `${o.wrong ? ng$ : ok$} (${LETTERS[k]}) ${o.x.cat}用 ${o.x.br.replace('|', '')}：${o.x.br.replace('|', o.x.t)}`)
+  };
+}
+
+function startPunct() {
+  currentQuizMode = 'punct';
+  roundPunct = {};
+  // 每輪 10 題：填空 3、用法 2、正誤 2、依序 1、規則 1、（符號說明 或 書名號）1
+  const gens = [genPFill, genPFill, genPFill, genPUse, genPUse, genPJudge, genPJudge, genPSeq, genPRule, Math.random() < 0.5 ? genPName : genPTitle];
+  quizQueue = shuffle(gens).map(g => g());
+  quizIndex = 0;
+  currentCombo = 0;
+  quizCorrectCount = 0;
+  document.getElementById('exam-mode-label').textContent = '✏️ 標點符號';
+  switchView('view-exam');
+  renderExam();
+}
+
+function punctAfterAnswer(q, i, ok) {
+  q.ids.forEach(id => { appState.seenPunct[id] = (appState.seenPunct[id] || 0) + 1; });
+  const explain = document.getElementById('exam-explain');
+  explain.innerHTML = '<div class="ex-title">📖 解析</div>' + q.explain.map(l => `<div class="ex-row">${l}</div>`).join('');
+  explain.classList.add('show');
+  if (!ok) {
+    const recs = [...(q.rec || []), ...(q.opts[i].rec || []), ...(q.opts[q.answer].rec || [])];
+    recs.forEach(recordMistake);
+  }
+}
+
+// 錯題特訓：把標點錯題變成單題
+function buildPunctReview(m) {
+  const id = m.id.replace('punct_', '');
+  const it = PUNCT_ITEMS.find(x => x.id === id);
+  if (it) {
+    const options = shuffle([it.a, ...shuffle(it.no).slice(0, 3)]).map(pLabel);
+    return { id: m.id, type: 'punct', promptLabel: '□ 裡應該填哪一個標點符號？', word: plain(it.s), wordHtml: pFill(it.s, '', 'blank'), options, answer: pLabel(it.a), tip: m.tip };
+  }
+  const z = ZHUAN_ITEMS.find(x => x.id === id);
+  if (z) {
+    const right = useLabel(z);
+    return { id: m.id, type: 'punct', promptLabel: `加專名號的「${z.w}」屬於哪一類？`, word: z.s, wordHtml: esc(z.s).replace(z.w, `<u class="pn">${z.w}</u>`), options: shuffle([...PM('專名號').uses.map(u => '專名號・' + u), '書名號・書名']), answer: right, tip: m.tip };
+  }
+  const r = PUNCT_RULES.find(x => x.id === id);
+  if (r) {
+    const isTrue = Math.random() < 0.5;
+    return { id: m.id, type: 'punct', promptLabel: '這句敘述對不對？', word: isTrue ? r.t : r.f, wordHtml: isTrue ? r.t : r.f, options: ['正確', '錯誤'], answer: isTrue ? '正確' : '錯誤', tip: '正確說法：' + r.t };
+  }
+  const t = TITLE_ITEMS.find(x => x.id === id);
+  if (t) {
+    return { id: m.id, type: 'punct', promptLabel: '這個要用哪一種書名號？', word: `${t.cat}：${t.t}`, options: ['《　》', '〈　〉'], answer: pLabel(t.br), tip: m.tip };
+  }
+  if (id.startsWith('n_')) {
+    const mk = PM(id.slice(2));
+    if (!mk) return null;
+    const others = shuffle(PUNCT_MARKS.filter(x => x !== mk)).slice(0, 3);
+    return { id: m.id, type: 'punct', promptLabel: '這是哪一種標點符號的說明？', word: mk.desc, wordHtml: mk.desc, options: shuffle([mk, ...others]).map(x => x.m), answer: mk.m, tip: m.tip };
+  }
+  return null;
+}
+
+// 題庫自我檢查（開發用：□ 數量要對、正解不能出現在錯誤選項）
+function checkPunctBank() {
+  const errs = [];
+  PUNCT_ITEMS.forEach(it => {
+    if (pBlankCount(it.s) !== it.a.split('|').length) errs.push(it.id + ' 空格數不對');
+    if (it.no.includes(it.a)) errs.push(it.id + ' 錯誤選項含正解');
+    if (it.no.length < 3) errs.push(it.id + ' 錯誤選項不足 3 個');
+    if (!PM(it.m) || !PM(it.m).uses[it.u]) errs.push(it.id + ' 用法索引錯');
+    [it.a, ...it.no].forEach(x => { if (!PUNCT_NOTE[x]) errs.push(it.id + ' 沒有說明：' + x); });
+  });
+  if (pBlankCount(PUNCT_EXAM.s) !== 4) errs.push('exam1 空格數不對');
+  return errs;
 }
 
 // 啟動
